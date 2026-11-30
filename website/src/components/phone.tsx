@@ -34,7 +34,7 @@ export function Phone() {
         <Reveal
           className="ip-frame"
           role="img"
-          label="An iPhone lock screen. Home care says the aircon filter is due in 4 days and needs you. Then a task says all 18 tests pass, and you merge it from the lock screen."
+          label="On the lock screen a task says its tests pass, and you merge it."
         >
           <LockScreen />
         </Reveal>

@@ -14,7 +14,7 @@ export function PinSection() {
         </Reveal>
         <Reveal
           role="img"
-          label="A spot card mock opens beside the chat. Two notes are pinned on it, make the arrow bigger and make this sunset orange; they are sent, and version 2 comes back with both changes."
+          label="Two notes are pinned on a mock and sent, and version 2 comes back with both changes."
         >
           <PinDemo />
         </Reveal>

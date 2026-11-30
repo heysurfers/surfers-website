@@ -29,7 +29,7 @@ const JOBS = [
 
 function BrowserDemo() {
   return (
-    <Reveal className="ui" role="img" label="A crew member's own browser, open on a job board, ticking three design jobs as saved while you watch. A button lets you take control.">
+    <Reveal className="ui" role="img" label="A crew member saves three jobs in its own browser while you watch.">
       <div className="tabs"><span>Details</span><span>Board</span><span>Memory</span><span className="on">Computer</span></div>
       <div className="screen">
         <div className="br-bar"><i /><i /><i /><span>Design jobs</span></div>
@@ -51,7 +51,7 @@ const chip = (status: string, cls: string) => <span className={`chip ${cls}`}><i
 /** An App in Surfers: a page the crew member made that keeps its data. It updates a row, and the counts follow. */
 function AppDemo() {
   return (
-    <Reveal className="ui" role="img" label="A Job tracker App inside Surfers, made by the Job hunt crew member. It keeps four jobs; the crew member marks Product designer as Applied and the counts update.">
+    <Reveal className="ui" role="img" label="A crew member's Job tracker App marks a job Applied and its counts update.">
       <div className="u-title"><span><i className="app-ic">J</i>Job tracker <small>· Job hunt&apos;s App</small></span></div>
       <div className="res">
         <div className="res-hd"><b>Jobs</b><small>4 kept · updated by <Cat id="silver-tabby" size={16} /> Job hunt</small></div>
@@ -80,7 +80,7 @@ function AppDemo() {
 
 function MemoryDemo() {
   return (
-    <Reveal className="ui" role="img" label="In December you tell Home care your aircon is a Daikin, serviced every 3 months, and it saves that to memory. In March it says your Daikin is due a service this week and offers to book it.">
+    <Reveal className="ui" role="img" label="In December you tell Home care your aircon is a Daikin; in March it offers to book its service.">
       <div className="u-title"><span><Cat id="maine-coon" size={24} />Home care</span></div>
       <div className="mem">
         <span className="day k k1">12 December</span>

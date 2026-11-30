@@ -38,9 +38,7 @@ function Dot({ needs }: { needs?: boolean }) {
   return <span className="sdot"><Layers lw={<i />} ln={needs && <i />} lr={<i />} /></span>;
 }
 
-const SPOKEN =
-  'A Surfers window. You ask for three changes to a surf report app. Your crew member replies that it started three tasks, ' +
-  'and each task moves from Working to Ready; one stops to ask you whether to show wind as an arrow, in km/h, or both.';
+const SPOKEN = 'You ask for three changes; your crew member starts three tasks and each goes from Working to Ready, one stopping to ask you a question.';
 
 export function Hero() {
   return (
