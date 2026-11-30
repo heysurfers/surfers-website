@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Instrument_Sans } from 'next/font/google';
-import { CatSprite, Icons } from '@/components/bits';
+import { Icons } from '@/components/bits';
 import { PageScript } from '@/components/page-script';
 import { site } from '@/lib/site';
 import './globals.css';
@@ -48,7 +48,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <Icons />
         {children}
-        <CatSprite />
         <PageScript />
       </body>
     </html>

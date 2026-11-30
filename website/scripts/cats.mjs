@@ -1,7 +1,8 @@
 // Copies the surfer cats from the Mac app into the site, so the site draws the same faces.
 // node scripts/cats.mjs <Mac repo>/app     (make cats MAC=<Mac repo>)
 // Reads app/src/ui/cat-svg.tsx and app/src/shared/avatars.ts, draws each cat without the blink, and writes
-// src/lib/cat-art.ts. Run it again when the cats change in the app.
+// src/lib/cat-art.ts (for the share card) and public/cats.svg (the sprite the page's faces use). Run it again when the
+// cats change in the app.
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -60,6 +61,14 @@ const here = path.dirname(new URL(import.meta.url).pathname);
 const dest = path.join(here, '../src/lib/cat-art.ts');
 fs.writeFileSync(dest, out);
 console.log(`Wrote ${Object.keys(art).length} cats to ${path.relative(process.cwd(), dest)} (${out.length} bytes)`);
+
+// The sprite: each cat once, as <symbol id="cat-…">, for <use href="/cats.svg#cat-…">. A file, so the page's HTML
+// stays small and browsers cache the faces.
+const sprite = `<svg xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="cat-clip">${clip}</clipPath></defs>${Object.entries(art)
+  .map(([id, s]) => `<symbol id="cat-${id}" viewBox="16 17 86 86" overflow="visible">${s}</symbol>`)
+  .join('')}</svg>\n`;
+fs.writeFileSync(path.join(here, '../public/cats.svg'), sprite);
+console.log(`Wrote public/cats.svg (${sprite.length} bytes)`);
 
 // The tab icon and the home-screen icon: the app's own cat on the beach sky, as the app icon (app/scripts/app-icon.ts).
 const { ImageResponse } = require('next/og');
