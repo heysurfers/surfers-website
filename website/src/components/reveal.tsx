@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-/** The inside of a drawn demo, hidden from screen readers (its label says it) and left out of the layout. */
+/** The inside of a drawn demo, hidden from screen readers (its label says it) and a plain block (display: contents here slowed the simulated first paint in Lighthouse). */
 export function Hidden({ children }: { children: ReactNode }) {
   return <div className="ins" aria-hidden="true">{children}</div>;
 }
