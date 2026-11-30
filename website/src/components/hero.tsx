@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { downloads, site } from '@/lib/site';
 import { Cat, Download, Waves } from './bits';
+import { Hidden } from './reveal';
 
 type TaskId = 'a' | 'b' | 'c';
 
@@ -63,6 +64,7 @@ export function Hero() {
         <Waves />
         <div className="wrap">
           <div className="ui u-app" id="demo" role="img" aria-label={SPOKEN}>
+            <Hidden>
             <div className="u-side">
               <small>Crew</small>
               <div className="u-row"><Cat id="maine-coon" size={30} /><div>Home care<small>AC filter due in 4 days</small></div></div>
@@ -107,6 +109,7 @@ export function Hero() {
               </div>
               <div className="u-box">Message Surf report<i>↑</i></div>
             </div>
+            </Hidden>
           </div>
         </div>
       </div>

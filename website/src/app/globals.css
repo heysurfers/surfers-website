@@ -17,6 +17,7 @@ a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 a:focus-visible,button:focus-visible{outline:2.5px solid var(--orange);outline-offset:3px}
 .face{display:block;flex:none;overflow:visible}
+.ins{display:contents}
 .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
 /* Nothing moves off screen or in a hidden tab (the page script sets data-vis and data-hidden). The CSS reveal is
    driven by scrolling, so it is left alone. */
@@ -241,7 +242,7 @@ section{padding:112px 0 0}
 .screen .cur{transition:none;animation:browse 10s var(--out) infinite}
 /* The cursor stops on each "Saved" tick, measured from the right edge of the screen (100cqw), so it lands at any width. */
 @keyframes browse{0%{transform:translate(40px,var(--y4))}12%,22%{transform:translate(var(--x),var(--y1))}34%,44%{transform:translate(var(--x),var(--y2))}56%,88%{transform:translate(var(--x),var(--y3))}100%{transform:translate(40px,var(--y4))}}
-.screen{--x:calc(100cqw - 50px);--y1:96px;--y2:150px;--y3:204px;--y4:250px}
+.screen{--x:calc(100cqw - 43px);--y1:103px;--y2:161px;--y3:219px;--y4:250px}
 .pane-ctl{display:flex;align-items:center;gap:8px;padding:0 12px 12px;font-size:13px;color:var(--mu)}
 .pane-ctl::before{content:"";width:7px;height:7px;border-radius:50%;background:#4ADE80;animation:blink 1.4s infinite}
 .pane-ctl .wbtn{margin-left:auto}
