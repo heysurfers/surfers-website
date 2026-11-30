@@ -1,43 +1,47 @@
-'use client';
+import type { ReactNode } from 'react';
+import { downloads, site } from '@/lib/site';
+import { Cat, Download, Waves } from './bits';
 
-import { useRef } from 'react';
-import { downloadHref } from '@/lib/site';
-import { cx, shown, useSteps } from '@/lib/use-steps';
-import { AppleIcon, Face, Waves } from './bits';
-
-type Status = '' | 'working' | 'needs' | 'ready';
 type TaskId = 'a' | 'b' | 'c';
 
-const WORDS: Record<Status, string> = { '': '', working: 'Working', needs: 'Needs you', ready: 'Ready' };
-
-/** How each task's status moves, as [step, status]. */
-const MOVES: Record<TaskId, [number, Status][]> = {
-  a: [[3, 'working'], [7, 'ready']],
-  b: [[4, 'working'], [12, 'ready']],
-  c: [[5, 'working'], [8, 'needs'], [10, 'working'], [13, 'ready']],
-};
-
-const TASKS: { id: TaskId; from: number; ai: string; title: string }[] = [
-  { id: 'a', from: 3, ai: 'Claude', title: 'Search spots by name' },
-  { id: 'b', from: 4, ai: 'ChatGPT', title: "Fall back to yesterday's tide" },
-  { id: 'c', from: 5, ai: 'Antigravity', title: 'Wind badge on the spot cards' },
+/**
+ * The three tasks. The demo is drawn complete from the first paint; only their statuses move, in CSS (the t-a, t-b and
+ * t-c keyframes in globals.css). Each status is a layer: lw Working, ln Needs you, lr Ready. With reduced motion the
+ * Ready layers show.
+ */
+const TASKS: { id: TaskId; ai: string; title: string; working: string; ready: string }[] = [
+  { id: 'a', ai: 'Claude', title: 'Search spots by name', working: 'Adding a search box to the spot list.', ready: 'All 18 tests pass. Ready to merge.' },
+  { id: 'b', ai: 'ChatGPT', title: "Fall back to yesterday's tide", working: 'Reading the tide feed.', ready: 'Done. Tests pass.' },
+  { id: 'c', ai: 'Antigravity', title: 'Wind badge on the spot cards', working: 'Drawing the badge.', ready: 'Mock is ready to look at.' },
 ];
 
-function statusAt(id: TaskId, step: number) {
-  let st: Status = '';
-  for (const [n, s] of MOVES[id]) if (step >= n) st = s;
-  return st;
+function Layers({ lw, ln, lr }: { lw: ReactNode; ln?: ReactNode; lr: ReactNode }) {
+  return (
+    <span className="st">
+      <span className="lw">{lw}</span>
+      {ln && <span className="ln">{ln}</span>}
+      <span className="lr">{lr}</span>
+    </span>
+  );
 }
 
+function Chip({ needs }: { needs?: boolean }) {
+  return (
+    <span className="chip">
+      <Layers lw={<><i />Working</>} ln={needs && <><i />Needs you</>} lr={<><i />Ready</>} />
+    </span>
+  );
+}
+
+function Dot({ needs }: { needs?: boolean }) {
+  return <span className="sdot"><Layers lw={<i />} ln={needs && <i />} lr={<i />} /></span>;
+}
+
+const SPOKEN =
+  'A Surfers window. You ask for three changes to a surf report app. Your crew member replies that it started three tasks, ' +
+  'and each task moves from Working to Ready; one stops to ask you whether to show wind as an arrow, in km/h, or both.';
+
 export function Hero() {
-  const demoRef = useRef<HTMLDivElement>(null);
-  const { step, replay, still } = useSteps(demoRef, 16, 950);
-
-  const watch = () => {
-    demoRef.current?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
-    replay();
-  };
-
   return (
     <header className="hero" id="top" data-watch>
       <div className="wrap hero-in">
@@ -46,73 +50,66 @@ export function Hero() {
           One chat.<br />
           <em>Many tasks <br className="mb" />at once.</em>
         </h1>
-        <p className="lede">Tell your bot what you need. It starts a task for each job and comes back when it needs you.</p>
+        <p className="lede">Tell your crew member what you need. It starts a task for each job and comes back when it needs you.</p>
         <div className="ctas">
-          <a className="pill ink" href={downloadHref('mac')}><AppleIcon />Download for Mac</a>
-          <button className="pill soft" type="button" onClick={watch}>Watch it work</button>
+          {/* While the Mac link is empty, the line below says the app is coming, so the button would only repeat it. */}
+          {(downloads.mac || !site.heroNote) && <Download kind="mac" />}
+          <a className="pill soft" href="#demo" data-replay>Watch it work</a>
         </div>
+        {site.heroNote && <p className="hero-note">{site.heroNote}</p>}
       </div>
       <div className="stage">
         <div className="sun" aria-hidden="true" />
         <Waves />
         <div className="wrap">
-          <div className="ui u-app" ref={demoRef}>
-            <div className="u-side" aria-hidden="true">
-              <small>Bots</small>
-              <div className="u-row"><Face name="seal" size={30} /><div>Home care<small>AC filter due in 4 days</small></div></div>
-              <div className="u-row"><Face name="seagull" size={30} /><div>Job hunt<small>6 new roles saved to Jobs</small></div></div>
-              <small>Projects</small>
-              <div className="u-row on"><Face name="orange-bird" size={30} /><div>Surf report<small>3 tasks</small></div></div>
+          <div className="ui u-app" id="demo" role="img" aria-label={SPOKEN}>
+            <div className="u-side">
+              <small>Crew</small>
+              <div className="u-row"><Cat id="maine-coon" size={30} /><div>Home care<small>AC filter due in 4 days</small></div></div>
+              <div className="u-row"><Cat id="silver-tabby" size={30} /><div>Job hunt<small>2 new jobs in Job tracker</small></div></div>
+              <div className="u-row on"><Cat id="orange-tabby" size={30} /><div>Surf report<small>3 tasks</small></div></div>
               {TASKS.map((t) => (
-                <div key={t.id} className={cx('u-sub msg', shown(step, t.from))} data-st={statusAt(t.id, step)}>
-                  <span>{t.title}</span><i className="sdot" />
+                <div key={t.id} className={`u-sub t-${t.id}`}>
+                  <span>{t.title}</span><Dot needs={t.id === 'c'} />
                 </div>
               ))}
-              <div className="u-row"><Face name="parrot" size={30} /><div>Brand refresh<small>Hero v3 ready to pin</small></div></div>
+              <div className="u-row"><Cat id="calico" size={30} /><div>Brand refresh<small>Hero v3 ready to pin</small></div></div>
             </div>
             <div className="u-main">
-              <div className="u-title"><span><Face name="orange-bird" size={24} />Surf report</span></div>
-              <div className="u-chat flow">
-                <div className={cx('msg u-me', shown(step, 1))}>
+              <div className="u-title"><span><Cat id="orange-tabby" size={24} />Surf report</span></div>
+              <div className="u-chat">
+                <div className="u-me">
                   Add search by spot name, fall back to yesterday&apos;s tide when the feed is down, and add a wind badge to the spot cards.
                 </div>
-                <div className={cx('msg u-bot', shown(step, 2))}>On it. I&apos;ve started three tasks.</div>
+                <div className="u-bot">On it. I&apos;ve started three tasks.</div>
                 {TASKS.map((t) => (
-                  <TaskCard key={t.id} task={t} step={step} />
+                  <div key={t.id} className={`task t-${t.id}`}>
+                    <div className="task-hd"><b>Task</b>{t.ai}<Chip needs={t.id === 'c'} /></div>
+                    <div className="task-bd">
+                      <b>{t.title}</b>
+                      <Layers
+                        lw={<span className="tx">{t.working}</span>}
+                        ln={
+                          t.id === 'c' && (
+                            <>
+                              <span className="tx">Show wind as an arrow, in km/h, or both?</span>
+                              <span className="opts">
+                                <span className="wbtn">Arrow only</span><span className="wbtn">km/h only</span><span className="wbtn pick">Both</span>
+                              </span>
+                            </>
+                          )
+                        }
+                        lr={<span className="tx">{t.ready}</span>}
+                      />
+                    </div>
+                  </div>
                 ))}
               </div>
-              <div className="u-box" aria-hidden="true">Message Surf report<i>↑</i></div>
+              <div className="u-box">Message Surf report<i>↑</i></div>
             </div>
           </div>
         </div>
       </div>
     </header>
-  );
-}
-
-function TaskCard({ task, step }: { task: (typeof TASKS)[number]; step: number }) {
-  const st = statusAt(task.id, step);
-  return (
-    <div className={cx('msg task', shown(step, task.from), task.id === 'c' && step === 9 && 'picked')} data-st={st}>
-      <div className="task-hd" data-st={st}>
-        <b>Task</b>{task.ai}<span className="chip"><i /><span>{WORDS[st]}</span></span>
-      </div>
-      <div className="task-bd">
-        <b>{task.title}</b>
-        {task.id === 'a' && <p className="when-ready">All 18 tests pass. Ready to merge.</p>}
-        {task.id === 'b' && <p className="when-ready">Done. Tests pass.</p>}
-        {task.id === 'c' && (
-          <>
-            <div className="when-needs">
-              <p>Show wind as an arrow, in km/h, or both?</p>
-              <div className="opts">
-                <span className="wbtn">Arrow only</span><span className="wbtn">km/h only</span><span className="wbtn pick">Both</span>
-              </div>
-            </div>
-            <p className="when-ready">Mock is ready to look at.</p>
-          </>
-        )}
-      </div>
-    </div>
   );
 }

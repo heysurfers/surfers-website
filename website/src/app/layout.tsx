@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Instrument_Sans } from 'next/font/google';
+import { CatSprite, Icons } from '@/components/bits';
+import { PageScript } from '@/components/page-script';
 import { site } from '@/lib/site';
 import './globals.css';
 
@@ -36,12 +38,19 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: 'cover',
   themeColor: '#BFE4E1',
+  colorScheme: 'light',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={instrumentSans.variable} data-scroll-behavior="smooth">
-      <body>{children}</body>
+    // The page script marks the tab hidden on <html>; React doesn't need to know.
+    <html lang="en" className={instrumentSans.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
+      <body>
+        <Icons />
+        {children}
+        <CatSprite />
+        <PageScript />
+      </body>
     </html>
   );
 }

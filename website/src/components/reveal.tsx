@@ -1,13 +1,13 @@
-'use client';
+import type { ReactNode } from 'react';
 
-import { type ReactNode, useRef } from 'react';
-import { cx, useReveal } from '@/lib/use-steps';
-
-/** A block that fades up the first time it scrolls into view. */
-export function Reveal({ className, children }: { className?: string; children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
+/**
+ * A block that fades up as it scrolls into view, in CSS only (a scroll-driven animation where the browser has them).
+ * It is visible without JavaScript and before the page script runs. With `role="img"` and `label` it is one drawn demo,
+ * read out as that one sentence.
+ */
+export function Reveal({ className, role, label, children }: { className?: string; role?: 'img'; label?: string; children: ReactNode }) {
   return (
-    <div ref={ref} className={cx(className, useReveal(ref))}>
+    <div className={className ? `${className} rv` : 'rv'} role={role} aria-label={label}>
       {children}
     </div>
   );

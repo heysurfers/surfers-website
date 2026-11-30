@@ -1,12 +1,22 @@
-import Image from 'next/image';
+import type { ReactNode } from 'react';
+import { CAT_ART, CAT_CLIP, CAT_VIEWBOX, type CatId } from '@/lib/cat-art';
+import { downloads } from '@/lib/site';
 
-export type FaceName =
-  | 'crab' | 'orange-bird' | 'otter' | 'parrot' | 'pelican' | 'penguin'
-  | 'seagull' | 'seal' | 'shark' | 'surf-dog' | 'turtle' | 'yellow-bird';
+export { Cat } from './cat';
+export type { CatId };
 
-/** A round bot avatar. `size` is the largest size it's shown at, in CSS pixels. */
-export function Face({ name, size }: { name: FaceName; size: number }) {
-  return <Image className="face" src={`/avatars/${name}.webp`} alt="" width={size} height={size} />;
+/** Each cat drawn once, for <Cat> to reuse. Sits at the end of the page. */
+export function CatSprite() {
+  return (
+    <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
+      <defs>
+        <clipPath id="cat-clip" dangerouslySetInnerHTML={{ __html: CAT_CLIP }} />
+        {(Object.keys(CAT_ART) as CatId[]).map((id) => (
+          <symbol key={id} id={`cat-${id}`} viewBox={CAT_VIEWBOX} overflow="visible" dangerouslySetInnerHTML={{ __html: CAT_ART[id] }} />
+        ))}
+      </defs>
+    </svg>
+  );
 }
 
 /** Shared SVG symbols, used with <use href="#i-…">. */
@@ -24,7 +34,36 @@ export function Icons() {
 }
 
 export function AppleIcon() {
-  return <svg><use href="#i-apple" /></svg>;
+  return <svg aria-hidden="true"><use href="#i-apple" /></svg>;
+}
+
+const DOWNLOAD = {
+  mac: { label: 'Download for Mac', soon: 'Mac app coming soon', apple: true },
+  ios: { label: 'Get the iPhone app', soon: 'iPhone app coming soon', apple: false },
+};
+
+/**
+ * A download button. With its link set in `downloads` it is a real link; while the link is empty it says the app is
+ * coming soon and is plain text, not a link, in the same size so nothing moves when the link arrives.
+ */
+export function Download({ kind, look = 'ink', short }: { kind: keyof typeof downloads; look?: 'ink' | 'soft'; short?: boolean }) {
+  const d = DOWNLOAD[kind];
+  const href = downloads[kind];
+  const icon: ReactNode = d.apple && !short ? <AppleIcon /> : null;
+  if (href) {
+    return (
+      <a className={`pill ${look}${short ? ' sm' : ''}`} href={href}>
+        {icon}
+        {short ? 'Download' : d.label}
+      </a>
+    );
+  }
+  return (
+    <span className={`pill soon${short ? ' sm' : ''}`}>
+      {icon}
+      {short ? 'Coming soon' : d.soon}
+    </span>
+  );
 }
 
 /** A wave strip twice the screen wide, so it can roll left forever. */

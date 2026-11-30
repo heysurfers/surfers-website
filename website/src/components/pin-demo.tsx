@@ -1,8 +1,8 @@
 'use client';
 
 import { useLayoutEffect, useRef } from 'react';
-import { cx, shown, useReveal, useSteps } from '@/lib/use-steps';
-import { Face } from './bits';
+import { cx, shown, useSteps } from '@/lib/use-steps';
+import { Cat } from './cat';
 
 const NOTES = ['Make the arrow bigger', 'Make this sunset orange'];
 
@@ -29,7 +29,6 @@ export function PinDemo() {
   const dot1 = useRef<HTMLSpanElement>(null);
   const dot2 = useRef<HTMLSpanElement>(null);
   const { step } = useSteps(root, 13, 900);
-  const reveal = useReveal(root);
   const prevStep = useRef(-1);
 
   const v2 = step >= 9;
@@ -70,9 +69,9 @@ export function PinDemo() {
   }, [step]);
 
   return (
-    <div className={cx('ui u-split', reveal, v2 && 'is-v2')} ref={root}>
+    <div className={cx('ui u-split', v2 && 'is-v2')} ref={root}>
       <div className="u-main">
-        <div className="u-title"><span><Face name="parrot" size={24} />Spot card mock</span></div>
+        <div className="u-title"><span><Cat id="calico" size={24} />Spot card mock</span></div>
         <div className="u-chat flow">
           <div className={cx('msg art-card', shown(step, 0))}>
             <span className="thumb"><i /></span><div><b>Spot card mock</b><small>Page · v1</small></div><em>Open ↗</em>
