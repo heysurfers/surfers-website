@@ -59,7 +59,7 @@ h2 em{font-style:normal;color:var(--teal)}
 .avail i{width:7px;height:7px;border-radius:50%;background:var(--teal)}
 .hero .lede{margin:20px auto 0}
 .ctas{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:28px}
-.hero-note{margin-top:14px;font-size:14.5px;font-weight:500;color:var(--ink2)}
+.hero-note{margin-top:14px;padding-bottom:18px;font-size:14.5px;font-weight:500;color:var(--ink2)}
 .stage{position:relative;margin-top:56px;padding-bottom:120px}
 .sun{position:absolute;left:50%;top:-64px;width:min(62vw,480px);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:linear-gradient(180deg,#FFB067 0%,#F47A3D 55%,#E64B23 100%);animation:rise 1.6s var(--out) both}
 @keyframes rise{from{transform:translate(-50%,90px);opacity:0}}
@@ -81,9 +81,10 @@ h2 em{font-style:normal;color:var(--teal)}
 
 /* sections */
 section{padding:112px 0 0}
-/* Below the first screen, the browser skips laying out and painting a block until it nears the screen, so the first
-   paint has less to do. The sizes are first guesses; the browser keeps the real ones once seen. */
-#pin,.feat,.phone-sec,.trust,.fin,footer{content-visibility:auto;contain-intrinsic-size:auto 640px}
+/* For the first frame only (html.cv, set and cleared by the page scripts), the browser skips the blocks below the first
+   screen, so the first paint has less to do. Straight after it they are drawn as normal, so links land on their
+   sections and shadows aren't clipped. Not used when the address has a #section or JavaScript is off. */
+.cv #pin,.cv .feat,.cv .phone-sec,.cv .trust,.cv .fin,.cv footer{content-visibility:auto;contain-intrinsic-size:auto 640px}
 .head{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:end;margin-bottom:40px}
 
 /* ===== the app, drawn in the page (dark, like the real thing) ===== */
@@ -221,6 +222,8 @@ section{padding:112px 0 0}
 .pop.in{opacity:1}
 .cur{position:absolute;left:0;top:0;width:22px;height:22px;z-index:6;transition:transform .8s var(--out);filter:drop-shadow(0 2px 3px rgba(0,0,0,.3));pointer-events:none}
 .pane-ft{padding:8px}
+/* The pin demo's cursor shows once its script has placed it (never with JavaScript off or reduced motion). */
+.canvas .cur{visibility:hidden}
 
 /* feature rows */
 .feat{display:grid;grid-template-columns:.85fr 1.15fr;gap:56px;align-items:center;padding-top:104px}
@@ -236,7 +239,7 @@ section{padding:112px 0 0}
 .br-bar i{width:8px;height:8px;border-radius:50%;background:#CFC6B2}
 .br-bar span{margin-left:6px;flex:1;background:#fff;border-radius:999px;padding:3px 12px;font-size:12.5px;color:#465954}
 .br-page{padding:14px 14px 16px}
-.br-page>b{font-size:17px;letter-spacing:-.02em}
+.br-page>b{display:block;font-size:17px;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .job{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;font-weight:600}
 .job:last-child{border:0;padding-bottom:0}
 .job small{display:block;font-weight:400;color:var(--ink2);font-size:12.5px}

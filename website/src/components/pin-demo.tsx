@@ -48,7 +48,9 @@ export function PinDemo() {
     };
     const target = (i: number) => a.querySelector(`[data-target="${i}"]`);
     const place = (el: HTMLElement | SVGElement | null, [x, y]: [number, number]) => {
-      if (el) el.style.transform = `translate(${x}px,${y}px)`;
+      if (!el) return;
+      el.style.transform = `translate(${x}px,${y}px)`;
+      el.style.visibility = 'visible';
     };
     const rest: [number, number] = [a.clientWidth * 0.5, a.clientHeight - 26];
 
