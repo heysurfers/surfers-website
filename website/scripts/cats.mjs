@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const ts = require('typescript');
@@ -57,7 +58,7 @@ export type CatId = keyof typeof CAT_ART;
 /** The app's own face. */
 export const APP_CAT: CatId = ${JSON.stringify(avatars.APP_AVATAR)};
 `;
-const here = path.dirname(new URL(import.meta.url).pathname);
+const here = path.dirname(fileURLToPath(import.meta.url));
 const dest = path.join(here, '../src/lib/cat-art.ts');
 fs.writeFileSync(dest, out);
 console.log(`Wrote ${Object.keys(art).length} cats to ${path.relative(process.cwd(), dest)} (${out.length} bytes)`);

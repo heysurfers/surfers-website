@@ -22,7 +22,7 @@ check: lint typecheck build ## Everything CI should run
 
 cats: ## Copy the surfer cats and icons from the Mac app: make cats MAC=<path to the Mac repo>
 	@test -n "$(MAC)" || (echo "Usage: make cats MAC=<path to the Mac repo>" && exit 1)
-	cd website && node scripts/cats.mjs "$(abspath $(MAC))/app"
+	dir="$$(cd "$(MAC)" && pwd)" && cd website && node scripts/cats.mjs "$$dir/app"
 
 clean: ## Remove build output
 	rm -rf website/.next website/out
