@@ -81,10 +81,6 @@ h2 em{font-style:normal;color:var(--teal)}
 
 /* sections */
 section{padding:112px 0 0}
-/* For the first frame only (html.cv, set and cleared by the page scripts), the browser skips the blocks below the first
-   screen, so the first paint has less to do. Straight after it they are drawn as normal, so links land on their
-   sections and shadows aren't clipped. Not used when the address has a #section or JavaScript is off. */
-.cv #pin,.cv .feat,.cv .phone-sec,.cv .trust,.cv .fin,.cv footer{content-visibility:auto;contain-intrinsic-size:auto 640px}
 .head{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:end;margin-bottom:40px}
 
 /* ===== the app, drawn in the page (dark, like the real thing) ===== */

@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Instrument_Sans } from 'next/font/google';
 import { Icons } from '@/components/bits';
-import { FirstFrameScript, PageScript } from '@/components/page-script';
+import { FirstScript, PageScript } from '@/components/page-script';
 import { site } from '@/lib/site';
 import './globals.css';
 
@@ -46,7 +46,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     // The page scripts set classes and the hidden-tab mark on <html>; React doesn't need to know.
     <html lang="en" className={instrumentSans.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
       <body>
-        <FirstFrameScript />
+        <FirstScript />
         <Icons />
         {children}
         <PageScript />
