@@ -1,20 +1,10 @@
-'use client';
+import { APP_CAT } from '@/lib/cat-art';
+import { Cat, Download } from './bits';
 
-import { useEffect, useState } from 'react';
-import { downloadHref } from '@/lib/site';
-import { Face } from './bits';
-
+/** The top bar. It gets its background once the page scrolls (set by the page script). */
 export function Nav() {
-  const [stuck, setStuck] = useState(false);
-  useEffect(() => {
-    const onScroll = () => setStuck(scrollY > 8);
-    onScroll();
-    addEventListener('scroll', onScroll, { passive: true });
-    return () => removeEventListener('scroll', onScroll);
-  }, []);
-
   return (
-    <div className={stuck ? 'nav stuck' : 'nav'}>
+    <div className="nav" suppressHydrationWarning>
       <div className="wrap">
         <nav>
           <Brand />
@@ -23,17 +13,17 @@ export function Nav() {
             <a href="#more">What it can do</a>
             <a href="#iphone">iPhone</a>
           </div>
-          <a className="pill ink sm" href={downloadHref('mac')}>Download</a>
+          <Download kind="mac" short />
         </nav>
       </div>
     </div>
   );
 }
 
-export function Brand() {
+export function Brand({ href = '#top' }: { href?: string }) {
   return (
-    <a className="brand" href="#top">
-      <Face name="penguin" size={30} />
+    <a className="brand" href={href}>
+      <Cat id={APP_CAT} size={30} />
       Surfers
     </a>
   );

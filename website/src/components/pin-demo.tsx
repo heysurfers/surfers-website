@@ -1,8 +1,8 @@
 'use client';
 
 import { useLayoutEffect, useRef } from 'react';
-import { cx, shown, useReveal, useSteps } from '@/lib/use-steps';
-import { Face } from './bits';
+import { cx, shown, useSteps } from '@/lib/use-steps';
+import { Cat } from './cat';
 
 const NOTES = ['Make the arrow bigger', 'Make this sunset orange'];
 
@@ -29,7 +29,6 @@ export function PinDemo() {
   const dot1 = useRef<HTMLSpanElement>(null);
   const dot2 = useRef<HTMLSpanElement>(null);
   const { step } = useSteps(root, 13, 900);
-  const reveal = useReveal(root);
   const prevStep = useRef(-1);
 
   const v2 = step >= 9;
@@ -49,7 +48,9 @@ export function PinDemo() {
     };
     const target = (i: number) => a.querySelector(`[data-target="${i}"]`);
     const place = (el: HTMLElement | SVGElement | null, [x, y]: [number, number]) => {
-      if (el) el.style.transform = `translate(${x}px,${y}px)`;
+      if (!el) return;
+      el.style.transform = `translate(${x}px,${y}px)`;
+      el.style.visibility = 'visible';
     };
     const rest: [number, number] = [a.clientWidth * 0.5, a.clientHeight - 26];
 
@@ -70,19 +71,22 @@ export function PinDemo() {
   }, [step]);
 
   return (
-    <div className={cx('ui u-split', reveal, v2 && 'is-v2')} ref={root}>
+    <div className={cx('ui u-split', v2 && 'is-v2')} ref={root}>
       <div className="u-main">
-        <div className="u-title"><span><Face name="parrot" size={24} />Spot card mock</span></div>
-        <div className="u-chat flow">
+        <div className="u-title"><span><Cat id="calico" size={24} />Spot card mock</span></div>
+        {/* Every message keeps its place and only fades in, so the chat never moves (no layout shift). */}
+        <div className="u-chat pchat">
           <div className={cx('msg art-card', shown(step, 0))}>
             <span className="thumb"><i /></span><div><b>Spot card mock</b><small>Page · v1</small></div><em>Open ↗</em>
           </div>
           <div className={cx('msg u-me notes-msg', shown(step, 6))}>
             <span><i>1</i>{NOTES[0]}</span><span><i>2</i>{NOTES[1]}</span>
           </div>
-          <div className={cx('msg u-work', shown(step, 7, 9))}><i />Working</div>
-          <div className={cx('msg art-card', shown(step, 9))}>
-            <span className="thumb"><i style={{ background: '#E64B23' }} /></span><div><b>Spot card mock</b><small>Page · v2</small></div><em>Open ↗</em>
+          <div className="slot">
+            <div className={cx('msg u-work', shown(step, 7, 9))}><i />Working</div>
+            <div className={cx('msg art-card', shown(step, 9))}>
+              <span className="thumb"><i style={{ background: '#E64B23' }} /></span><div><b>Spot card mock</b><small>Page · v2</small></div><em>Open ↗</em>
+            </div>
           </div>
         </div>
         <div className="u-box" aria-hidden="true">Message Spot card mock<i>↑</i></div>

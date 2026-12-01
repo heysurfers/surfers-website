@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Instrument_Sans } from 'next/font/google';
+import { Icons } from '@/components/bits';
+import { FirstScript, PageScript } from '@/components/page-script';
 import { site } from '@/lib/site';
 import './globals.css';
 
@@ -36,12 +38,19 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: 'cover',
   themeColor: '#BFE4E1',
+  colorScheme: 'light',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={instrumentSans.variable} data-scroll-behavior="smooth">
-      <body>{children}</body>
+    // The page scripts set classes and the hidden-tab mark on <html>; React doesn't need to know.
+    <html lang="en" className={instrumentSans.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
+      <body>
+        <FirstScript />
+        <Icons />
+        {children}
+        <PageScript />
+      </body>
     </html>
   );
 }
