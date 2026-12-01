@@ -179,6 +179,10 @@ section{padding:112px 0 0}
 .u-split{display:grid;grid-template-columns:.78fr 1.22fr}
 .u-split .u-main{margin:8px 0 8px 8px}
 .u-split .u-chat{height:370px;padding-bottom:12px}
+.pchat{display:flex;flex-direction:column;justify-content:flex-end;gap:10px}
+.pchat .slot{display:grid}
+.pchat .slot>*{grid-area:1/1;align-self:end}
+.pane-ft .u-box span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .art-card{background:var(--card);border-radius:16px;padding:10px;display:flex!important;align-items:center;gap:11px}
 .flow .art-card:not(.in){display:none!important}
 .art-card .thumb{width:54px;height:40px;border-radius:8px;background:#F7F3EA;display:grid;place-items:center;flex:none}
@@ -285,7 +289,7 @@ section{padding:112px 0 0}
   .u-split{grid-template-columns:1fr}
   .u-split .u-pane{order:-1;margin-bottom:0}
   .u-split .u-main{margin:8px}
-  .u-split .u-chat{height:200px}
+  .u-split .u-chat{height:230px}
 }
 @media (max-width:720px){
   .u-app>.ins{grid-template-columns:1fr}

@@ -74,16 +74,19 @@ export function PinDemo() {
     <div className={cx('ui u-split', v2 && 'is-v2')} ref={root}>
       <div className="u-main">
         <div className="u-title"><span><Cat id="calico" size={24} />Spot card mock</span></div>
-        <div className="u-chat flow">
+        {/* Every message keeps its place and only fades in, so the chat never moves (no layout shift). */}
+        <div className="u-chat pchat">
           <div className={cx('msg art-card', shown(step, 0))}>
             <span className="thumb"><i /></span><div><b>Spot card mock</b><small>Page · v1</small></div><em>Open ↗</em>
           </div>
           <div className={cx('msg u-me notes-msg', shown(step, 6))}>
             <span><i>1</i>{NOTES[0]}</span><span><i>2</i>{NOTES[1]}</span>
           </div>
-          <div className={cx('msg u-work', shown(step, 7, 9))}><i />Working</div>
-          <div className={cx('msg art-card', shown(step, 9))}>
-            <span className="thumb"><i style={{ background: '#E64B23' }} /></span><div><b>Spot card mock</b><small>Page · v2</small></div><em>Open ↗</em>
+          <div className="slot">
+            <div className={cx('msg u-work', shown(step, 7, 9))}><i />Working</div>
+            <div className={cx('msg art-card', shown(step, 9))}>
+              <span className="thumb"><i style={{ background: '#E64B23' }} /></span><div><b>Spot card mock</b><small>Page · v2</small></div><em>Open ↗</em>
+            </div>
           </div>
         </div>
         <div className="u-box" aria-hidden="true">Message Spot card mock<i>↑</i></div>
