@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { downloads, site } from '@/lib/site';
+import { downloads, heroLine } from '@/lib/site';
 import { Cat, Download, Waves } from './bits';
 import { Hidden } from './reveal';
 
@@ -51,11 +51,11 @@ export function Hero() {
         </h1>
         <p className="lede">Tell your crew member what you need. It starts a task for each job and comes back when it needs you.</p>
         <div className="ctas">
-          {/* While the Mac link is empty, the line below says the app is coming, so the button would only repeat it. */}
-          {(downloads.mac || !site.heroNote) && <Download kind="mac" />}
+          {/* While the Mac link is empty, the line below says the app is coming, so a coming-soon button would repeat it. */}
+          {downloads.mac && <Download kind="mac" />}
           <a className="pill soft" href="#demo" data-replay>Watch it work</a>
         </div>
-        {site.heroNote && <p className="hero-note">{site.heroNote}</p>}
+        {heroLine() && <p className="hero-note">{heroLine()}</p>}
       </div>
       <div className="stage">
         <div className="sun" aria-hidden="true" />

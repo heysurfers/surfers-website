@@ -14,11 +14,11 @@ export const site = {
       ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
       : 'https://heysurfers.com'),
   /**
-   * One short line under the hero button: what you need and where things stand (for example the macOS version, the
-   * AI plan you bring, beta or price). Shows nothing while empty. While the Mac download link is empty and this is
-   * set, the hero shows this line in place of a "coming soon" button, so it is said once.
+   * Words for the line under the hero button: what you need and where things stand (for example the macOS version,
+   * the AI plan you bring, beta or price). Empty for now. The line also says which apps are still coming, from
+   * `downloads` (see heroLine).
    */
-  heroNote: 'Coming soon for Mac and iPhone.',
+  heroNote: '',
 };
 
 /**
@@ -29,3 +29,12 @@ export const downloads = {
   mac: '',
   ios: '',
 };
+
+/**
+ * The line under the hero button: which apps are still coming (from `downloads`), then `site.heroNote`. Empty once both
+ * links are set and there are no words.
+ */
+export function heroLine() {
+  const soon = [!downloads.mac && 'Mac', !downloads.ios && 'iPhone'].filter(Boolean);
+  return [soon.length ? `Coming soon for ${soon.join(' and ')}.` : '', site.heroNote].filter(Boolean).join(' ');
+}
