@@ -3,7 +3,7 @@ import { Waves } from '@/components/bits';
 import Link from 'next/link';
 import { Brand } from '@/components/nav';
 
-export const metadata: Metadata = { title: 'Page not found · Surfers' };
+export const metadata: Metadata = { title: 'Page not found · Surfers', alternates: { canonical: null } };
 
 /** The 404 page: the sky, the mark and a way home. */
 export default function NotFound() {

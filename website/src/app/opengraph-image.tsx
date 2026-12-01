@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
 import { APP_CAT, CAT_ART, CAT_CLIP, CAT_VIEWBOX } from '@/lib/cat-art';
 import { site } from '@/lib/site';
@@ -12,6 +14,8 @@ const catSrc = `data:image/svg+xml;base64,${Buffer.from(cat).toString('base64')}
 
 /** The share card: the sunset sky, the sun with the surfer cat on it, and the headline. */
 export default async function OpengraphImage() {
+  // The site's font at the headline's weight (Instrument Sans, SIL Open Font License, from Google Fonts).
+  const font = await readFile(join(process.cwd(), 'src/app/fonts/InstrumentSans-SemiBold.ttf'));
   return new ImageResponse(
     (
       <div
@@ -25,9 +29,10 @@ export default async function OpengraphImage() {
           overflow: 'hidden',
           background: 'linear-gradient(180deg,#BFE4E1 0%,#DDEEDD 34%,#FBE5C9 62%,#FAD2B0 100%)',
           color: '#0F1F1C',
+          fontFamily: 'Instrument Sans',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginTop: 64, fontSize: 40, fontWeight: 700 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginTop: 64, fontSize: 40, fontWeight: 600 }}>
           <img src={catSrc} width={56} height={56} alt="" />
           Surfers
         </div>
@@ -51,6 +56,6 @@ export default async function OpengraphImage() {
         <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 50, background: '#24826E' }} />
       </div>
     ),
-    size,
+    { ...size, fonts: [{ name: 'Instrument Sans', data: font, weight: 600, style: 'normal' }] },
   );
 }
