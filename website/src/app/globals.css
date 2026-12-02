@@ -356,11 +356,11 @@ footer .wrap{display:flex;align-items:center;justify-content:space-between}
   .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:36px}
   .tab{justify-content:center;height:36px;padding:0 10px;font-size:13px;gap:7px}
   .app{flex-direction:column;height:clamp(540px,calc(100svh - 96px),640px);border-radius:16px}
-  .side{flex:none;flex-direction:row;padding:8px 8px 0;gap:4px;justify-content:center}
+  .side{flex:none;flex-direction:row;align-items:center;padding:8px 8px 0;gap:6px;justify-content:center}
   .lights,.head{display:none}
-  .prow{width:auto;padding:5px;border-radius:14px}
+  .prow{width:auto;padding:6px;gap:8px;border-radius:14px}
   .prow>span,.prow .d{display:none}
-  .prow.on{padding-right:12px}
+  .prow.on{padding:6px 14px 6px 8px}
   .prow.on>span{display:block}
   .prow.on small{display:none}
   .sheets{flex-direction:column;margin:8px}
