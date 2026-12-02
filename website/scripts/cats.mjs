@@ -71,16 +71,22 @@ const sprite = `<svg xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="cat-
 fs.writeFileSync(path.join(here, '../public/cats.svg'), sprite);
 console.log(`Wrote public/cats.svg (${sprite.length} bytes)`);
 
-// The tab icon and the home-screen icon: the app's own cat on the beach sky, as the app icon (app/scripts/app-icon.ts).
+// The logo (the app cat's head in solid ink, eyes cut out): copied as is, for the header, the share card and the icons.
+const logoSrc = fs.readFileSync(path.join(appDir, 'src/shared/logo.ts'), 'utf8');
+fs.writeFileSync(path.join(here, '../src/lib/logo.ts'), `// Copied by \`make cats\` (scripts/cats.mjs) from the Mac app's app/src/shared/logo.ts. Do not edit by hand.\n${logoSrc}`);
+const logo = load('src/shared/logo.ts', {});
+console.log('Wrote src/lib/logo.ts');
+
+// The tab icon and the home-screen icon, as the app icon (app/scripts/app-icon.ts): a black cat on white.
 const { ImageResponse } = require('next/og');
-const SKY = 'linear-gradient(180deg,#9FD3E8 0%,#F6E3C4 100%)';
-const appCat = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="16 17 86 86" width="100" height="100"><defs><clipPath id="cat-clip">${clip}</clipPath></defs>${art[avatars.APP_AVATAR]}</svg>`;
+const INK = '#111214';
 async function png(size, radius) {
-  const src = `data:image/svg+xml;base64,${Buffer.from(appCat).toString('base64')}`;
+  const src = `data:image/svg+xml;base64,${Buffer.from(logo.logoSvg(INK, { small: size <= 32 })).toString('base64')}`;
+  const share = radius ? 0.84 : 0.56;
   const tile = React.createElement(
     'div',
-    { style: { width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: SKY, borderRadius: radius } },
-    React.createElement('img', { src, width: size * 0.84, height: size * 0.84 }),
+    { style: { width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#FFFFFF', borderRadius: radius } },
+    React.createElement('img', { src, width: size * share, height: size * share, style: { marginTop: size * 0.02 } }),
   );
   return Buffer.from(await new ImageResponse(tile, { width: size, height: size }).arrayBuffer());
 }
@@ -101,4 +107,7 @@ const appDirOut = path.join(here, '../src/app');
 fs.writeFileSync(path.join(appDirOut, 'favicon.ico'), ico(await png(32, 7), 32));
 // iOS rounds the corners itself and refuses clear ones, so the touch icon is the whole square.
 fs.writeFileSync(path.join(appDirOut, 'apple-icon.png'), await png(180, 0));
-console.log('Wrote src/app/favicon.ico (32 px) and src/app/apple-icon.png (180 px)');
+// Browsers that read SVG icons get one that flips with their theme: black on light tabs, white on dark.
+const iconSvg = logo.logoSvg(INK, { small: true }).replace(' fill="#111214"', '').replace('<path ', `<style>path{fill:${INK}}@media (prefers-color-scheme:dark){path{fill:#FFFFFF}}</style><path `);
+fs.writeFileSync(path.join(appDirOut, 'icon.svg'), iconSvg + '\n');
+console.log('Wrote src/app/favicon.ico (32 px), src/app/apple-icon.png (180 px) and src/app/icon.svg');

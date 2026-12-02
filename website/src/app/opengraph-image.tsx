@@ -1,15 +1,15 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
-import { APP_CAT, CAT_ART, CAT_CLIP, CAT_VIEWBOX } from '@/lib/cat-art';
+import { logoSvg } from '@/lib/logo';
 import { site } from '@/lib/site';
 
 export const alt = site.title;
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
-/** The app's surfer cat, as an image the card can draw. */
-const cat = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${CAT_VIEWBOX}" width="200" height="200"><defs><clipPath id="cat-clip">${CAT_CLIP}</clipPath></defs>${CAT_ART[APP_CAT]}</svg>`;
+/** The logo in the card's cream, as an image the card can draw. */
+const cat = logoSvg('#F4F0E6');
 const catSrc = `data:image/svg+xml;base64,${Buffer.from(cat).toString('base64')}`;
 
 /** The share card: the dusk sky, the low sun, the mark and the headline. */

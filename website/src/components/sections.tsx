@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import type { AiId } from '@/lib/ai-logos';
-import { APP_CAT } from '@/lib/cat-art';
 import { AiLogo, Cat, Download } from './bits';
+import { Logo } from './logo';
 import { Hidden, Reveal } from './reveal';
 
 const vars = (v: Record<string, string>) => v as CSSProperties;
@@ -37,7 +37,7 @@ export function AllInOne() {
               </span>
             ))}
             <div className="ring" /><div className="ring r2" />
-            <div className="hub"><div className="hub-face"><Cat id={APP_CAT} size={80} /></div></div>
+            <div className="hub"><div className="hub-face"><Logo size={60} /></div></div>
             <div className="count">8 apps. 2 lives.</div>
             <div className="punch">All in one.</div>
           </Hidden>
