@@ -1,6 +1,6 @@
 # Surfers sites
 
-The websites for Surfers, a Mac and iPhone app: one chat, many tasks at once.
+The websites for Surfers, a Mac and iPhone app: work, personal, all in one.
 
 This repo is a small monorepo using npm workspaces. Each site lives in its own folder:
 
@@ -36,10 +36,12 @@ Run from the repo root, with `npm run <name>` or `make <name>`:
 ## The website
 
 - `website/src/app/`: layout (fonts, metadata), the page, global styles, icons and the share image (`opengraph-image.tsx`).
-- `website/src/components/`: one file per part of the page.
+- `website/src/components/`: the parts of the page. `hero.tsx` is the top, `demo.tsx` the live app inside it, `sections.tsx` everything below.
+- `website/src/lib/ai-logos.ts`: the logos of the AIs you can connect, the same drawings the Mac app uses (from Lobe Icons, MIT). They are the companies' trademarks, shown only to say which AI you can bring.
 - `website/src/lib/site.ts`: the site name, description, address, the download links and the words for the line under the hero button. While a download link is empty its buttons say "coming soon" and are not links, and the hero line says that app is coming; put the link in and they become real download buttons.
 - `website/public/cats.svg` (the faces' sprite), `website/src/lib/cat-art.ts` (for the share card), `website/src/app/favicon.ico`, `website/src/app/apple-icon.png`: the crew's surfer cats and the icons, copied from the Mac app's drawing with `make cats MAC=<path to the Mac repo>`. Don't edit them by hand.
-- The drawn demos move in CSS (`globals.css`); only the pin demo is a client component. `src/components/page-script.tsx` is a few lines of plain script that pause what is off screen, give the nav its bar and replay the hero demo. The page works without it.
+- The hero's demo (`demo.tsx`) is the one client component: it plays four scripted conversations in the drawn Mac app, and the hero's sky and headline follow it. Without JavaScript, or with reduced motion, it shows the first conversation finished. Everything else moves in CSS (`globals.css`). `src/components/page-script.tsx` is a few lines of plain script that pause what is off screen, give the nav its bar and start the pieces that play when they scroll in. The page works without it.
+- "Surfers" is written in Pacifico, the wordmark's font in the Mac app; everything else is Instrument Sans. Both load through `next/font`, so the site serves them itself.
 
 ### Deploying
 

@@ -1,9 +1,9 @@
 /** Site-wide settings. */
 export const site = {
   name: 'Surfers',
-  title: 'Surfers: one chat, many tasks at once',
+  title: 'Surfers: work, personal, all in one',
   description:
-    'Surfers is a Mac and iPhone app. Say what you need in one chat and your crew member starts a task for each job.',
+    'Surfers is a Mac and iPhone app: one crew for your job and your life. Say what you need and they get on with it, on the AI plans you already pay for.',
   /**
    * Public address, used for the canonical link and absolute links in share cards. NEXT_PUBLIC_SITE_URL wins, then
    * Vercel's production address, then the product's own domain (the one the Mac app's install command uses).

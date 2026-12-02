@@ -1,114 +1,41 @@
-import type { ReactNode } from 'react';
 import { downloads, heroLine } from '@/lib/site';
-import { Cat, Download, Waves } from './bits';
-import { Hidden } from './reveal';
-
-type TaskId = 'a' | 'b' | 'c';
+import { Download, Swell } from './bits';
+import { Demo } from './demo';
 
 /**
- * The three tasks. The demo is drawn complete from the first paint; only their statuses move, in CSS (the t-a, t-b and
- * t-c keyframes in globals.css). Each status is a layer: lw Working, ln Needs you, lr Ready. With reduced motion the
- * Ready layers show.
+ * The top of the page: the promise, then the app living one day. The four skies sit on top of each other and the demo
+ * picks which shows (data-t), with the sun crossing behind the app. The headline dims "Work." or "Personal." to follow
+ * the conversation that is playing (data-kind); both are lit before the first one starts.
  */
-const TASKS: { id: TaskId; ai: string; title: string; working: string; ready: string }[] = [
-  { id: 'a', ai: 'Claude', title: 'Search spots by name', working: 'Adding a search box to the spot list.', ready: 'All 18 tests pass. Ready to merge.' },
-  { id: 'b', ai: 'ChatGPT', title: "Fall back to yesterday's tide", working: 'Reading the tide feed.', ready: 'Done. Tests pass.' },
-  { id: 'c', ai: 'Antigravity', title: 'Wind badge on the spot cards', working: 'Drawing the badge.', ready: 'Mock is ready to look at.' },
-];
-
-function Layers({ lw, ln, lr }: { lw: ReactNode; ln?: ReactNode; lr: ReactNode }) {
-  return (
-    <span className="st">
-      <span className="lw">{lw}</span>
-      {ln && <span className="ln">{ln}</span>}
-      <span className="lr">{lr}</span>
-    </span>
-  );
-}
-
-function Chip({ needs }: { needs?: boolean }) {
-  return (
-    <span className="chip">
-      <Layers lw={<><i />Working</>} ln={needs && <><i />Needs you</>} lr={<><i />Ready</>} />
-    </span>
-  );
-}
-
-function Dot({ needs }: { needs?: boolean }) {
-  return <span className="sdot"><Layers lw={<i />} ln={needs && <i />} lr={<i />} /></span>;
-}
-
-const SPOKEN = 'You ask for three changes; your crew member starts three tasks and each goes from Working to Ready, one stopping to ask you a question.';
-
 export function Hero() {
   return (
-    <header className="hero" id="top" data-watch>
+    <header className="hero" id="top" data-t="dawn" data-watch>
+      <div className="sky dawn" /><div className="sky noon" /><div className="sky sunset" /><div className="sky night" />
+      <div className="stars" />
       <div className="wrap hero-in">
         <span className="avail"><i />For Mac and iPhone</span>
         <h1>
-          One chat.<br />
-          <em>Many tasks <br className="mb" />at once.</em>
+          <span className="hw">Work.</span> <span className="hp">Personal.</span><br />
+          <span className="ha">
+            All in one.
+            <svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true">
+              <path pathLength={1} d="M4 12 Q 22 2 40 12 T 76 12 T 112 12 T 148 12 T 184 12 T 220 12 T 256 12 T 296 12" />
+            </svg>
+          </span>
         </h1>
-        <p className="lede">Tell your crew member what you need. It starts a task for each job and comes back when it needs you.</p>
+        <p className="lede">One crew on your Mac, for the job and for life. Say what you need and they get on with it.</p>
         <div className="ctas">
           {/* While the Mac link is empty, the line below says the app is coming, so a coming-soon button would repeat it. */}
           {downloads.mac && <Download kind="mac" />}
-          <a className="pill soft" href="#demo" data-replay>Watch it work</a>
+          <a className="pill ghost" href="#demo">Watch a day</a>
         </div>
         {heroLine() && <p className="hero-note">{heroLine()}</p>}
       </div>
       <div className="stage">
         <div className="sun" aria-hidden="true" />
-        <Waves />
+        <Swell />
         <div className="wrap">
-          <div className="ui u-app" id="demo" role="img" aria-label={SPOKEN}>
-            <Hidden>
-            <div className="u-side">
-              <small>Crew</small>
-              <div className="u-row"><Cat id="maine-coon" size={30} /><div>Home care<small>AC filter due in 4 days</small></div></div>
-              <div className="u-row"><Cat id="silver-tabby" size={30} /><div>Job hunt<small>2 new jobs in Job tracker</small></div></div>
-              <div className="u-row on"><Cat id="orange-tabby" size={30} /><div>Surf report<small>3 tasks</small></div></div>
-              {TASKS.map((t) => (
-                <div key={t.id} className={`u-sub t-${t.id}`}>
-                  <span>{t.title}</span><Dot needs={t.id === 'c'} />
-                </div>
-              ))}
-              <div className="u-row"><Cat id="calico" size={30} /><div>Brand refresh<small>Hero v3 ready to pin</small></div></div>
-            </div>
-            <div className="u-main">
-              <div className="u-title"><span><Cat id="orange-tabby" size={24} />Surf report</span></div>
-              <div className="u-chat">
-                <div className="u-me">
-                  Add search by spot name, fall back to yesterday&apos;s tide when the feed is down, and add a wind badge to the spot cards.
-                </div>
-                <div className="u-bot">On it. I&apos;ve started three tasks.</div>
-                {TASKS.map((t) => (
-                  <div key={t.id} className={`task t-${t.id}`}>
-                    <div className="task-hd"><b>Task</b>{t.ai}<Chip needs={t.id === 'c'} /></div>
-                    <div className="task-bd">
-                      <b>{t.title}</b>
-                      <Layers
-                        lw={<span className="tx">{t.working}</span>}
-                        ln={
-                          t.id === 'c' && (
-                            <>
-                              <span className="tx">Show wind as an arrow, in km/h, or both?</span>
-                              <span className="opts">
-                                <span className="wbtn">Arrow only</span><span className="wbtn">km/h only</span><span className="wbtn pick">Both</span>
-                              </span>
-                            </>
-                          )
-                        }
-                        lr={<span className="tx">{t.ready}</span>}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <div className="u-box">Message Surf report<i>↑</i></div>
-            </div>
-            </Hidden>
-          </div>
+          <Demo />
         </div>
       </div>
     </header>

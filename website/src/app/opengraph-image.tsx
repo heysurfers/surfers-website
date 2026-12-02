@@ -12,7 +12,7 @@ export const contentType = 'image/png';
 const cat = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${CAT_VIEWBOX}" width="200" height="200"><defs><clipPath id="cat-clip">${CAT_CLIP}</clipPath></defs>${CAT_ART[APP_CAT]}</svg>`;
 const catSrc = `data:image/svg+xml;base64,${Buffer.from(cat).toString('base64')}`;
 
-/** The share card: the sunset sky, the sun with the surfer cat on it, and the headline. */
+/** The share card: the dusk sky, the low sun, the mark and the headline. */
 export default async function OpengraphImage() {
   // The site's font at the headline's weight (Instrument Sans, SIL Open Font License, from Google Fonts).
   const font = await readFile(join(process.cwd(), 'src/app/fonts/InstrumentSans-SemiBold.ttf'));
@@ -27,8 +27,8 @@ export default async function OpengraphImage() {
           alignItems: 'center',
           position: 'relative',
           overflow: 'hidden',
-          background: 'linear-gradient(180deg,#BFE4E1 0%,#DDEEDD 34%,#FBE5C9 62%,#FAD2B0 100%)',
-          color: '#0F1F1C',
+          background: 'linear-gradient(180deg,#140F2B 0%,#3B1F4A 38%,#A23A4A 66%,#F0683A 88%,#FFB470 100%)',
+          color: '#F4F0E6',
           fontFamily: 'Instrument Sans',
         }}
       >
@@ -36,24 +36,21 @@ export default async function OpengraphImage() {
           <img src={catSrc} width={56} height={56} alt="" />
           Surfers
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: 36, fontSize: 92, fontWeight: 600, letterSpacing: '-0.045em', lineHeight: 1 }}>
-          <span>One chat.</span>
-          <span style={{ color: '#E64B23' }}>Many tasks at once.</span>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: 36, fontSize: 104, fontWeight: 600, letterSpacing: '-0.05em', lineHeight: 0.98 }}>
+          <span>Work. Personal.</span>
+          <span>All in one.</span>
         </div>
         <div
           style={{
             position: 'absolute',
             left: 360,
-            top: 420,
+            top: 470,
             width: 480,
             height: 480,
             borderRadius: 240,
-            background: 'linear-gradient(180deg,#FFB067 0%,#F47A3D 55%,#E64B23 100%)',
+            background: 'linear-gradient(180deg,#FFD49A 0%,#FF8A4A 60%)',
           }}
         />
-        <img src={catSrc} width={190} height={190} alt="" style={{ position: 'absolute', left: 505, top: 360 }} />
-        <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 90, background: '#3E9D88' }} />
-        <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 50, background: '#24826E' }} />
       </div>
     ),
     { ...size, fonts: [{ name: 'Instrument Sans', data: font, weight: 600, style: 'normal' }] },

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { AI_LOGOS, type AiId } from '@/lib/ai-logos';
 import { CAT_CLIP, type CatId } from '@/lib/cat-art';
 import { downloads } from '@/lib/site';
 
@@ -21,12 +22,27 @@ export function Icons() {
       <symbol id="i-cur" viewBox="0 0 20 20">
         <path d="M4 2.5 16 10l-5.2 1.2L8.2 17z" fill="#FFFDF8" stroke="#0F1F1C" strokeWidth="1.6" strokeLinejoin="round" />
       </symbol>
+      <symbol id="i-up" viewBox="0 0 16 16">
+        <path d="M8 13V3.5M3.8 7.5 8 3.3l4.2 4.2" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+      </symbol>
+      <symbol id="i-chev" viewBox="0 0 12 12">
+        <path d="M3 4.5 6 7.5l3-3" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      </symbol>
     </svg>
   );
 }
 
 export function AppleIcon() {
   return <svg aria-hidden="true"><use href="#i-apple" /></svg>;
+}
+
+/** An AI's logo, as the Mac app draws it. Claude keeps its colour; the rest take the text colour. */
+export function AiLogo({ id }: { id: AiId }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d={AI_LOGOS[id]} fill={id === 'claude' ? '#D97757' : 'currentColor'} fillRule="evenodd" />
+    </svg>
+  );
 }
 
 const DOWNLOAD = {
@@ -38,7 +54,7 @@ const DOWNLOAD = {
  * A download button. With its link set in `downloads` it is a real link; while the link is empty it says the app is
  * coming soon and is plain text, not a link, in the same size so nothing moves when the link arrives.
  */
-export function Download({ kind, look = 'ink', short }: { kind: keyof typeof downloads; look?: 'ink' | 'soft'; short?: boolean }) {
+export function Download({ kind, look = 'solid', short }: { kind: keyof typeof downloads; look?: 'solid' | 'ghost'; short?: boolean }) {
   const d = DOWNLOAD[kind];
   const href = downloads[kind];
   const icon: ReactNode = d.apple && !short ? <AppleIcon /> : null;
@@ -58,33 +74,30 @@ export function Download({ kind, look = 'ink', short }: { kind: keyof typeof dow
   );
 }
 
-/** A wave strip twice the screen wide, so it can roll left forever. */
-function wavePath(period: number, amp: number) {
-  const y0 = amp + 10;
+/** One thin swell line, twice the screen wide so it can roll left forever. */
+function linePath(period: number, amp: number) {
+  const y0 = amp + 3;
   let d = `M0 ${y0} Q${period / 4} ${y0 - amp * 2} ${period / 2} ${y0}`;
   for (let x = period / 2; x < 2880; ) {
     x += period / 2;
     d += ` T${x} ${y0}`;
   }
-  return `${d} L2880 200 L0 200Z`;
+  return d;
 }
 
-function Wave({ className, period, amp }: { className: string; period: number; amp: number }) {
-  return (
-    <div className={`w ${className}`}>
-      <svg viewBox="0 0 2880 200" preserveAspectRatio="none">
-        <path fill="currentColor" d={wavePath(period, amp)} />
-      </svg>
-    </div>
-  );
-}
+const LINES: [string, number, number][] = [['ln1', 480, 7], ['ln2', 720, 9], ['ln3', 600, 6]];
 
-export function Waves() {
+/** The sea at the foot of the hero: the sky fades to night and three thin swell lines roll through it. */
+export function Swell() {
   return (
-    <div className="waves" aria-hidden="true">
-      <Wave className="w1" period={480} amp={12} />
-      <Wave className="w2" period={720} amp={20} />
-      <Wave className="w3" period={720} amp={14} />
+    <div className="sea" aria-hidden="true">
+      {LINES.map(([cls, period, amp]) => (
+        <div key={cls} className={`ln ${cls}`}>
+          <svg viewBox="0 0 2880 26" preserveAspectRatio="none">
+            <path fill="none" stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" d={linePath(period, amp)} />
+          </svg>
+        </div>
+      ))}
     </div>
   );
 }
