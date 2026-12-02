@@ -15,6 +15,7 @@ a:focus-visible,button:focus-visible{outline:2.5px solid var(--orange);outline-o
 [data-vis="0"] *,[data-vis="0"] ::before,[data-vis="0"] ::after,[data-hidden] *,[data-hidden] ::before,[data-hidden] ::after{animation-play-state:paused!important}
 .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
 .face{display:block;flex:none;overflow:visible}
+.logo{display:block;flex:none}
 h1,h2{font-weight:600;letter-spacing:-.05em;line-height:.98;text-wrap:balance}
 h2{font-size:clamp(34px,5.6vw,68px)}
 h2 em{font-style:normal;color:var(--c3)}
@@ -216,7 +217,7 @@ h1 .ha path{fill:none;stroke:var(--orange);stroke-width:5;stroke-linecap:round;s
 @keyframes float{50%{transform:translateY(-8px)}}
 .merge.go .tile{left:50%;top:44%;scale:.2;opacity:0}
 .hub{position:absolute;left:50%;top:44%;translate:-50% -50%;display:grid;place-items:center}
-.hub-face{position:relative;width:96px;height:96px;border-radius:28px;background:linear-gradient(180deg,#BFE4E1,#FBE5C9 70%,#FAD2B0);display:grid;place-items:center;box-shadow:0 30px 70px -20px rgba(0,0,0,.8);transition:transform .9s var(--spring) .7s}
+.hub-face{position:relative;width:96px;height:96px;border-radius:28px;background:#fff;color:#111214;display:grid;place-items:center;box-shadow:0 30px 70px -20px rgba(0,0,0,.8);transition:transform .9s var(--spring) .7s}
 .merge.go .hub-face{transform:scale(1.5)}
 .ring{position:absolute;left:50%;top:44%;width:120px;height:120px;margin:-60px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(244,240,230,.5);opacity:0}
 .merge.go .ring{animation:ring 1.6s 1.3s var(--out)}
