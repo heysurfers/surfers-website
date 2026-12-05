@@ -1,6 +1,6 @@
 import { Hero } from '@/components/hero';
 import { Nav } from '@/components/nav';
-import { AllInOne, Features, Finale, Footer, Subscriptions } from '@/components/sections';
+import { Asks, DockCta, Finale, Footer, How, PhoneSection, Plans, Trust } from '@/components/sections';
 
 export default function Home() {
   return (
@@ -8,12 +8,15 @@ export default function Home() {
       <Nav />
       <main>
         <Hero />
-        <AllInOne />
-        <Subscriptions />
-        <Features />
+        <Plans />
+        <How />
+        <Asks />
+        <PhoneSection />
+        <Trust />
         <Finale />
       </main>
       <Footer />
+      <DockCta />
     </>
   );
 }

@@ -36,12 +36,15 @@ Run from the repo root, with `npm run <name>` or `make <name>`:
 ## The website
 
 - `website/src/app/`: layout (fonts, metadata), the page, global styles, icons and the share image (`opengraph-image.tsx`).
-- `website/src/components/`: the parts of the page. `hero.tsx` is the top, `demo.tsx` the live app inside it, `sections.tsx` everything below.
+- `website/src/components/`: the parts of the page. `hero.tsx` is the top and `showcase.tsx` the crew row, the big live cat and the drawn Mac app inside it; `sections.tsx` everything below, with `flows.tsx` (How it works, for developers and for everyone) and `phone.tsx` (the lock screen).
 - `website/src/lib/ai-logos.ts`: the logos of the AIs you can connect, the same drawings the Mac app uses (from Lobe Icons, MIT). They are the companies' trademarks, shown only to say which AI you can bring.
 - `website/src/lib/site.ts`: the site name, description, address, the download links and the words for the line under the hero button. While a download link is empty its buttons say "coming soon" and are not links, and the hero line says that app is coming; put the link in and they become real download buttons.
 - `website/public/cats.svg` (the faces' sprite), `website/src/lib/cat-art.ts`, `website/src/lib/logo.ts` (the black and white logo), `website/src/app/favicon.ico`, `website/src/app/icon.svg` (flips with the browser's theme), `website/src/app/apple-icon.png`: the crew's surfer cats, the logo and the icons, copied from the Mac app's drawing with `make cats MAC=<path to the Mac repo>`. Don't edit them by hand.
-- The hero's demo (`demo.tsx`) is the one client component: it plays four scripted conversations in the drawn Mac app, and the hero's sky and headline follow it. Without JavaScript, or with reduced motion, it shows the first conversation finished. Everything else moves in CSS (`globals.css`). `src/components/page-script.tsx` is a few lines of plain script that pause what is off screen, give the nav its bar and start the pieces that play when they scroll in. The page works without it.
-- "Surfers" is written in Pacifico, the wordmark's font in the Mac app; everything else is Instrument Sans. Both load through `next/font`, so the site serves them itself.
+- The look is "Etched tide": warm paper, ink type, one orange sun and line engravings. `website/src/lib/art.ts` draws them on canvas through `art.tsx`: the surf (swell, halftone sun, sunset) and reliefs that raise a shape from the app out of the lines (a Mac with a folder, the AI logos, a locked phone), which keep rolling while on screen.
+- The app on the page is drawn in HTML, not screenshots: `components/mac/` (styles in `src/app/mac.css`, the Mac app's own light-theme colours). `src/lib/scenes.ts` holds the five crew members' use cases it plays (prompt, reply, the App or task it brings, the answers you can tap). Its width picks the layout: sidebar, chat and side panel; panel over the chat; a rail of faces on phones.
+- Cats on the page are alive (`live-cat.tsx`): the app's own drawing from `cat-art.ts`, with the eyes split out so they follow the pointer and blink.
+- Reveals, the download bar that rides along and the nav's bar come from `src/components/page-script.tsx`, a few lines of plain script; the page works without it. Everything that moves stops with reduced motion and in hidden tabs.
+- "Surfers" is written in Pacifico, the wordmark's font in the Mac app; the italic second line of each headline is Instrument Serif; everything else is Instrument Sans. All load through `next/font`, so the site serves them itself.
 
 ### Deploying
 

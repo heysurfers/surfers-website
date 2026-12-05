@@ -1,13 +1,23 @@
 import { Download } from './bits';
 import { Logo } from './logo';
 
-/** The top bar: the mark and one button. It gets its background once the page scrolls (set by the page script). */
+const LINKS = [
+  ['#crew', 'Crew'],
+  ['#how', 'How it works'],
+  ['#phone', 'iPhone'],
+  ['#trust', 'Privacy'],
+];
+
+/** The top bar: the mark, the page's sections and one button, over frosted paper. */
 export function Nav() {
   return (
-    <div className="nav" suppressHydrationWarning>
+    <div className="nav">
       <div className="wrap">
         <nav>
           <Brand />
+          <div className="links">
+            {LINKS.map(([href, label]) => <a key={href} href={href}>{label}</a>)}
+          </div>
           <Download kind="mac" short />
         </nav>
       </div>

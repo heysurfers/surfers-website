@@ -1,42 +1,26 @@
-import { downloads, heroLine } from '@/lib/site';
-import { Download, Swell } from './bits';
-import { Demo } from './demo';
+import { site } from '@/lib/site';
+import { Download } from './bits';
+import { Showcase } from './showcase';
 
 /**
- * The top of the page: the promise, then the app living one day. The four skies sit on top of each other and the demo
- * picks which shows (data-t), with the sun crossing behind the app. The headline dims "Work." or "Personal." to follow
- * the conversation that is playing (data-kind); both are lit before the first one starts.
+ * The top of the page: the promise and the download, then the app itself, playing one crew member's real use case
+ * after another. Visitors can click through it before they download.
  */
 export function Hero() {
   return (
-    <header className="hero" id="top" data-t="dawn" data-watch>
-      <div className="sky dawn" /><div className="sky noon" /><div className="sky sunset" /><div className="sky night" />
-      <div className="stars" />
-      <div className="wrap hero-in">
-        <span className="avail"><i />For Mac and iPhone</span>
-        <h1>
-          <span className="hw">Work.</span> <span className="hp">Personal.</span><br />
-          <span className="ha">
-            All in one.
-            <svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true">
-              <path pathLength={1} d="M4 12 Q 22 2 40 12 T 76 12 T 112 12 T 148 12 T 184 12 T 220 12 T 256 12 T 296 12" />
-            </svg>
-          </span>
-        </h1>
-        <p className="lede">One crew on your Mac, for the job and for life. Say what you need and they get on with it.</p>
-        <div className="ctas">
-          {/* While the Mac link is empty, the line below says the app is coming, so a coming-soon button would repeat it. */}
-          {downloads.mac && <Download kind="mac" />}
-          <a className="pill ghost" href="#demo">Watch a day</a>
+    <header className="hero" id="top">
+      <div className="wrap">
+        <div className="hero-top">
+          <span className="avail"><i />For Mac and iPhone · on the AI plan you already pay for</span>
+          <h1><span className="hl">Work. Personal.</span><br /><em className="hl d2">All in one.</em></h1>
+          <p className="lede hl d3">A crew of AI teammates on your Mac. Hand them the bug fix, the job hunt, the trip to Lisbon. They work in the background and bring back the finished thing.</p>
+          <div className="ctas hl d4" id="hero-cta">
+            <Download kind="mac" />
+            <Download kind="ios" look="ghost" />
+          </div>
+          {site.heroNote && <p className="hero-note">{site.heroNote}</p>}
         </div>
-        {heroLine() && <p className="hero-note">{heroLine()}</p>}
-      </div>
-      <div className="stage">
-        <div className="sun" aria-hidden="true" />
-        <Swell />
-        <div className="wrap">
-          <Demo />
-        </div>
+        <Showcase />
       </div>
     </header>
   );
