@@ -36,12 +36,14 @@ Run from the repo root, with `npm run <name>` or `make <name>`:
 ## The website
 
 - `website/src/app/`: layout (fonts, metadata), the page, global styles, icons and the share image (`opengraph-image.tsx`).
-- `website/src/components/`: the parts of the page. `hero.tsx` is the top, `demo.tsx` the live app inside it, `sections.tsx` everything below.
+- `website/src/components/`: the parts of the page. `hero.tsx` is the top, `crew.tsx` the crew picker and Mac app inside it, `sections.tsx` everything below, `steps.tsx` the three steps of How it works.
 - `website/src/lib/ai-logos.ts`: the logos of the AIs you can connect, the same drawings the Mac app uses (from Lobe Icons, MIT). They are the companies' trademarks, shown only to say which AI you can bring.
 - `website/src/lib/site.ts`: the site name, description, address, the download links and the words for the line under the hero button. While a download link is empty its buttons say "coming soon" and are not links, and the hero line says that app is coming; put the link in and they become real download buttons.
 - `website/public/cats.svg` (the faces' sprite), `website/src/lib/cat-art.ts`, `website/src/lib/logo.ts` (the black and white logo), `website/src/app/favicon.ico`, `website/src/app/icon.svg` (flips with the browser's theme), `website/src/app/apple-icon.png`: the crew's surfer cats, the logo and the icons, copied from the Mac app's drawing with `make cats MAC=<path to the Mac repo>`. Don't edit them by hand.
-- The hero's demo (`demo.tsx`) is the one client component: it plays four scripted conversations in the drawn Mac app, and the hero's sky and headline follow it. Without JavaScript, or with reduced motion, it shows the first conversation finished. Everything else moves in CSS (`globals.css`). `src/components/page-script.tsx` is a few lines of plain script that pause what is off screen, give the nav its bar and start the pieces that play when they scroll in. The page works without it.
-- "Surfers" is written in Pacifico, the wordmark's font in the Mac app; everything else is Instrument Sans. Both load through `next/font`, so the site serves them itself.
+- The look is "Etched tide": warm paper, ink type, one orange sun and line engravings (swell, contours, flow, ripples, halftone, sunset). The engravings are drawn on canvas by `website/src/lib/art.ts` through `art.tsx`, fresh for each panel's size and the same on every visit (each panel has a seed). Without JavaScript the panels are plain paper.
+- `website/public/shots/`: real screenshots of the Mac app (light appearance, 1280x800 at 2x, taken on the app's fake engine), shown in the hero, the Work and Personal cards and How it works. `task-thread.webp` and `job-tracker.webp` are crops of the task and App shots.
+- The crew picker (`crew.tsx`), the steps (`steps.tsx`) and the engravings are the client components. Reveals are CSS only (`globals.css`), and `src/components/page-script.tsx` is a few lines of plain script that mark a hidden tab and give the nav its bar. The page works without it.
+- "Surfers" is written in Pacifico, the wordmark's font in the Mac app; the italic second line of each headline is Instrument Serif; everything else is Instrument Sans. All load through `next/font`, so the site serves them itself.
 
 ### Deploying
 
