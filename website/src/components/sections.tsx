@@ -1,11 +1,14 @@
-import Image from 'next/image';
 import type { ReactNode } from 'react';
+import type { AiId } from '@/lib/ai-logos';
+import type { Relief } from '@/lib/art';
+import type { CatId } from '@/lib/cat-art';
 import { Art } from './art';
-import { Cat, Download } from './bits';
+import { AiLogo, Cat, Download } from './bits';
+import { Flows } from './flows';
 import { Logo } from './logo';
 import { Brand } from './nav';
+import { Phone } from './phone';
 import { Reveal } from './reveal';
-import { Steps } from './steps';
 
 /** A section's title, with its second line in the serif italic, and the line beside it. */
 function Head({ title, lede }: { title: ReactNode; lede: string }) {
@@ -17,40 +20,19 @@ function Head({ title, lede }: { title: ReactNode; lede: string }) {
   );
 }
 
-/** Work and personal side by side, each with a real piece of the app on its own engraving. */
-export function Roles() {
+const AIS: [AiId, string][] = [['claude', 'Claude'], ['chatgpt', 'ChatGPT'], ['grok', 'Grok'], ['antigravity', 'Antigravity']];
+
+/** The AI plans you can bring, rolling past. */
+export function Plans() {
   return (
-    <section id="roles">
-      <div className="wrap">
-        <Head title={<>One crew for your job<br /><em>and your life.</em></>} lede="Give each part of your week its own teammate. Each one keeps its own chat, memory and Apps." />
-        <div className="two">
-          <Reveal className="role work">
-            <Art motif="contour" seed={3}>
-              <div className="win">
-                <Image src="/shots/task-thread.webp" alt="A task thread: the login button on Safari is fixed, all 18 tests pass, ready to merge" width={858} height={1191} sizes="(max-width: 560px) 76vw, (max-width: 900px) 62vw, 360px" />
-              </div>
-            </Art>
-            <div className="cap">
-              <span className="kick"><i />Work</span>
-              <h3>Hand it a bug. Get back a fix you can merge.</h3>
-              <p>It works in its own copy of your repo, runs the tests and opens the pull request. You review and merge, from your Mac or your phone.</p>
-            </div>
-          </Reveal>
-          <Reveal className="role personal">
-            <Art motif="flow" seed={11}>
-              <div className="win app">
-                <Image src="/shots/job-tracker.webp" alt="A Job tracker App the crew built: eleven roles found this week, five shortlisted" width={1019} height={1185} sizes="(max-width: 560px) 84vw, (max-width: 900px) 70vw, 410px" />
-              </div>
-            </Art>
-            <div className="cap">
-              <span className="kick"><i />Personal</span>
-              <h3>Ask for a job hunt. Get back a tracker that keeps itself current.</h3>
-              <p>Crew members click through real sites, fill in forms and build you Apps that keep their data, on your Mac and your iPhone.</p>
-            </div>
-          </Reveal>
+    <div className="plans">
+      <span className="lbl">Runs on the AI plans you already pay for</span>
+      <div className="roll" aria-label={AIS.map((a) => a[1]).join(', ')}>
+        <div className="roll-in" aria-hidden="true">
+          {[0, 1, 2].map((k) => AIS.map(([id, name]) => <span key={`${k}${id}`} className="ai"><AiLogo id={id} />{name}</span>))}
         </div>
       </div>
-    </section>
+    </div>
   );
 }
 
@@ -58,48 +40,71 @@ export function How() {
   return (
     <section id="how">
       <div className="wrap">
-        <Head title={<>From a message<br /><em>to finished work.</em></>} lede="No prompts to engineer and no dashboards to set up. Talk to it like a teammate." />
-        <Steps />
+        <Head title={<>From one message<br /><em>to finished work.</em></>} lede="Pick your side. Each step is the app doing it, from the first message to the result." />
+        <Flows />
       </div>
     </section>
   );
 }
 
-/** The iPhone app: a lock screen with two crew members waiting on you, by a halftone sun. */
-export function Phone() {
+/** Real things people hand their crew, rolling by in two rows. */
+const ASKS: [CatId, string][] = [
+  ['british-shorthair', 'Fix the login button on Safari'],
+  ['siamese', 'Find design roles in Sydney'],
+  ['orange-tabby', 'Flights to Lisbon under S$1,400'],
+  ['tuxedo', 'How much did I spend on food?'],
+  ['ragdoll', 'Find a cheaper car insurance'],
+  ['bombay', 'Write the release notes for v2.3'],
+  ['calico', 'Plan meals for the week'],
+  ['maine-coon', 'Review the open pull requests'],
+  ['bengal', 'Track flats near the beach'],
+  ['abyssinian', 'Chase the missing receipts'],
+  ['silver-tabby', 'Bump the deps and keep CI green'],
+  ['snow-white', 'Draft this week’s newsletter'],
+];
+
+export function Asks() {
+  const rows = [ASKS.slice(0, 6), ASKS.slice(6)];
+  return (
+    <section className="asks" aria-label="Things people hand their crew">
+      <div className="wrap">
+        <Head title={<>Whatever’s on <em>your list.</em></>} lede="Code or chores, one crew member each. They remember how you like things done." />
+      </div>
+      {rows.map((row, r) => (
+        <div key={r} className={r ? 'ask-row rev' : 'ask-row'} aria-hidden="true">
+          <div className="ask-in">
+            {[...row, ...row, ...row].map(([cat, text], i) => (
+              <span key={i} className="ask"><Cat id={cat} size={30} />{text}</span>
+            ))}
+          </div>
+        </div>
+      ))}
+      <ul className="sr-only">{ASKS.map(([, t]) => <li key={t}>{t}</li>)}</ul>
+      <div className="wrap ask-cta">
+        <Download kind="mac" />
+      </div>
+    </section>
+  );
+}
+
+export function PhoneSection() {
   return (
     <section id="phone">
       <div className="wrap phone-sec">
         <Reveal className="txt">
           <span className="kick">Surfers for iPhone</span>
           <h2>Answer from<br /><em>anywhere.</em></h2>
-          <p className="lede">A nudge when something is ready or needs you. Merge, approve or reply from the lock screen while your Mac does the work.</p>
+          <p className="lede">A nudge when something is ready or needs you. Merge, approve or reply from the lock screen while your Mac does the work. Try the buttons.</p>
           <ul className="ticks">
             <li>Paired to your Mac, sealed end to end</li>
             <li>Every crew member, chat and App in your pocket</li>
             <li>Start new work from the phone</li>
           </ul>
+          <div className="ctas left"><Download kind="ios" /></div>
         </Reveal>
         <Reveal>
           <Art motif="halftone" seed={9} className="phone-art">
-            <div className="iphone" role="img" aria-label="An iPhone lock screen: Web app says the Safari fix is ready to merge, and Job hunt asks one question before applying.">
-              <div className="scr" aria-hidden="true">
-                <div className="isl" />
-                <div className="date">Friday 5 December</div>
-                <time>9:41</time>
-                <div className="ntf">
-                  <Cat id="british-shorthair" size={36} />
-                  <b>Web app <small>now</small></b>
-                  <span>Ready: login works on Safari. All 18 tests pass.</span>
-                  <div className="acts"><i>Review</i><i className="go">Merge</i></div>
-                </div>
-                <div className="ntf">
-                  <Cat id="siamese" size={36} />
-                  <b>Job hunt <small>9 min ago</small></b>
-                  <span>One question before I submit Tidepool: is your notice period still 4 weeks?</span>
-                </div>
-              </div>
-            </div>
+            <Phone />
           </Art>
         </Reveal>
       </div>
@@ -107,10 +112,10 @@ export function Phone() {
   );
 }
 
-const TRUST: [string, string, 'contour' | 'flow' | 'ripples', number][] = [
-  ['Your files stay home', 'Work happens in copies on your Mac. Nothing goes to our servers.', 'contour', 21],
-  ['Your plans, not ours', 'Use the Claude, ChatGPT, Grok or Antigravity plan you already have. No markup.', 'flow', 4],
-  ['Sealed to your iPhone', 'Mac and phone talk end to end encrypted. The relay can’t read a word.', 'ripples', 17],
+const TRUST: [string, string, Relief][] = [
+  ['Your files stay home', 'Work happens in copies on your Mac. Nothing goes to our servers.', 'mac'],
+  ['Your plans, not ours', 'Use the Claude, ChatGPT, Grok or Antigravity plan you already have. No markup.', 'plans'],
+  ['Sealed to your iPhone', 'Mac and phone talk end to end encrypted. The relay can’t read a word.', 'phone'],
 ];
 
 export function Trust() {
@@ -119,9 +124,9 @@ export function Trust() {
       <div className="wrap">
         <Head title={<>Stays on <em>your Mac.</em></>} lede="Your files, your accounts and your AI plans. Surfers just gives them a crew." />
         <div className="trust">
-          {TRUST.map(([title, text, motif, seed]) => (
+          {TRUST.map(([title, text, relief]) => (
             <Reveal key={title} className="tcard">
-              <Art motif={motif} seed={seed} />
+              <Art relief={relief} />
               <div className="t"><h3>{title}</h3><p>{text}</p></div>
             </Reveal>
           ))}
@@ -139,7 +144,7 @@ export function Finale() {
         <Art motif="sunset" seed={2}>
           <Logo size={84} />
           <h2>Paddle <em>out.</em></h2>
-          <p className="lede">Get Surfers on your Mac, then pair your iPhone.</p>
+          <p className="lede">Get Surfers on your Mac, then pair your iPhone. Your crew is ready when you are.</p>
           <div className="ctas">
             <Download kind="mac" />
             <Download kind="ios" look="ghost" />
@@ -147,6 +152,17 @@ export function Finale() {
         </Art>
       </div>
     </section>
+  );
+}
+
+/** A small download bar that rides along once the hero's buttons scroll away (the page script shows it). */
+export function DockCta() {
+  return (
+    <div className="dockcta" id="dockcta">
+      <Logo size={24} />
+      <span className="dc-t"><b>Surfers</b><small>Your crew, on your Mac</small></span>
+      <Download kind="mac" short />
+    </div>
   );
 }
 

@@ -1,9 +1,15 @@
+import { AI_LOGOS } from './ai-logos';
+
 /**
- * The page's line art: engravings drawn on canvas, a fresh one for each panel's size. Each motif takes a seed, so a
- * panel looks the same on every visit. All of it is original, drawn from a small Perlin noise.
+ * The page's line art: engravings drawn on canvas, a fresh one for each panel's size. The swell, the halftone sun and
+ * the sunset are the surf; the reliefs raise a shape from the app (a Mac with a folder, the AI logos, a locked phone) out of fine parallel lines, and the lines keep rolling while the panel is on screen.
+ * Each drawing takes a seed, so a panel looks the same on every visit. All of it is original.
  */
 
-export type Motif = 'swell' | 'contour' | 'flow' | 'ripples' | 'halftone' | 'sunset';
+export type Motif = 'swell' | 'halftone' | 'sunset';
+
+/** Shapes from the app, raised out of engraved lines (drawRelief). */
+export type Relief = 'mac' | 'plans' | 'phone';
 
 type Noise = { fbm: (x: number, y: number, octaves?: number) => number; rnd: () => number };
 type Ctx = CanvasRenderingContext2D;
@@ -102,81 +108,6 @@ const MOTIFS: Record<Motif, (c: Ctx, W: number, H: number, N: Noise) => void> = 
     }
   },
 
-  /** Tide-chart contours: the level lines of a soft field, every fifth one heavier. */
-  contour(c, W, H, N) {
-    const s = W < 500 ? 5 : 6, cols = Math.ceil(W / s) + 1, rows = Math.ceil(H / s) + 1;
-    const f = new Float32Array(cols * rows);
-    for (let j = 0; j < rows; j++) {
-      for (let i = 0; i < cols; i++) f[j * cols + i] = N.fbm(i * s * 0.0024, j * s * 0.0024, 4) + 0.35 * (j / rows) - 0.2 * (i / cols);
-    }
-    let lvl = 0;
-    for (let L = -1.1; L < 1.2; L += 0.045, lvl++) {
-      c.beginPath();
-      for (let j = 0; j < rows - 1; j++) {
-        for (let i = 0; i < cols - 1; i++) {
-          const a = f[j * cols + i], b = f[j * cols + i + 1], d = f[(j + 1) * cols + i], e = f[(j + 1) * cols + i + 1];
-          const k = (a > L ? 1 : 0) | (b > L ? 2 : 0) | (e > L ? 4 : 0) | (d > L ? 8 : 0);
-          if (k === 0 || k === 15) continue;
-          const x = i * s, y = j * s, t = (p: number, q: number) => (L - p) / (q - p);
-          const T = [x + s * t(a, b), y], R = [x + s, y + s * t(b, e)], B = [x + s * t(d, e), y + s], Lf = [x, y + s * t(a, d)];
-          const seg = [[], [Lf, T], [T, R], [Lf, R], [R, B], [Lf, T, R, B], [T, B], [Lf, B], [B, Lf], [B, T], [T, R, B, Lf], [B, R], [R, Lf], [R, T], [T, Lf]][k];
-          for (let q = 0; q < seg.length; q += 2) {
-            c.moveTo(seg[q][0], seg[q][1]);
-            c.lineTo(seg[q + 1][0], seg[q + 1][1]);
-          }
-        }
-      }
-      const major = lvl % 5 === 0;
-      c.strokeStyle = ink(major ? 0.55 : 0.26);
-      c.lineWidth = major ? 1.1 : 0.7;
-      c.stroke();
-    }
-  },
-
-  /** Wind on water: short combed strokes following a flow field. */
-  flow(c, W, H, N) {
-    const sp = W < 500 ? 7 : 8;
-    c.lineCap = 'round';
-    c.lineWidth = 0.8;
-    for (let y = 0; y < H + sp; y += sp) {
-      for (let x = 0; x < W + sp; x += sp) {
-        let px = x + (N.rnd() - 0.5) * sp, py = y + (N.rnd() - 0.5) * sp;
-        const m = smooth(-0.25, 0.3, N.fbm(px * 0.0016 + 7, py * 0.0016 + 3, 3) + 0.15);
-        if (m < 0.05) continue;
-        c.beginPath();
-        c.moveTo(px, py);
-        for (let k = 0; k < 9; k++) {
-          const a = N.fbm(px * 0.0021, py * 0.0021, 3) * 5.2 + 0.4;
-          px += Math.cos(a) * 2.6;
-          py += Math.sin(a) * 2.6;
-          c.lineTo(px, py);
-        }
-        c.strokeStyle = ink(0.5 * m);
-        c.stroke();
-      }
-    }
-  },
-
-  /** Drops on still water: rings from a few points running into each other. */
-  ripples(c, W, H, N) {
-    const max = Math.hypot(W, H) * 0.62;
-    c.lineWidth = 0.75;
-    [[0.22, 0.3], [0.78, 0.72], [0.6, 0.12]].forEach(([fx, fy], pi) => {
-      const cx = fx * W, cy = fy * H;
-      for (let r = 10; r < max; r += 7) {
-        c.beginPath();
-        for (let a = 0; a <= Math.PI * 2 + 0.01; a += 0.03) {
-          const rr = r + 14 * N.fbm(Math.cos(a) * 1.3 + pi * 5, Math.sin(a) * 1.3 + r * 0.006, 3);
-          const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr * 0.86;
-          if (a) c.lineTo(x, y);
-          else c.moveTo(x, y);
-        }
-        c.strokeStyle = ink(0.4 * (1 - r / max) ** 1.4);
-        c.stroke();
-      }
-    });
-  },
-
   /** A halftone sky round a sun on the horizon, its glitter laid on the water as broken lines. */
   halftone(c, W, H, N) {
     const hz = H * 0.7, sx = W * (W > 520 ? 0.8 : 0.5), R = Math.min(W, H) * 0.62, sp = 8;
@@ -250,4 +181,110 @@ export function drawArt(canvas: HTMLCanvasElement, motif: Motif, seed: number, W
   c.fillStyle = PAPER;
   c.fillRect(0, 0, W, H);
   MOTIFS[motif](c, W, H, makeNoise(seed));
+}
+
+/** The relief's shape, drawn white on black at the panel's size: the brighter, the higher the lines rise. */
+function shapeMask(kind: Relief, W: number, H: number): Float32Array {
+  const cv = document.createElement('canvas');
+  const k = kind === 'plans' ? 1 : 0.5, w = Math.max(1, Math.round(W * k)), h = Math.max(1, Math.round(H * k));
+  cv.width = w;
+  cv.height = h;
+  const c = cv.getContext('2d', { willReadFrequently: true })!;
+  c.fillStyle = '#000';
+  c.fillRect(0, 0, w, h);
+  c.filter = `blur(${kind === 'plans' ? 2.2 : Math.max(2, Math.round(Math.min(w, h) * 0.016))}px)`;
+  c.fillStyle = '#fff';
+  c.strokeStyle = '#fff';
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+  const S = Math.min(w, h);
+  if (kind === 'mac') {
+    const sw = Math.min(w * 0.56, h * 1.0), sh = sw * 0.62, x = (w - sw) / 2, y = h * 0.14;
+    c.lineWidth = S * 0.045;
+    c.beginPath(); c.roundRect(x, y, sw, sh, S * 0.03); c.stroke();
+    c.beginPath(); c.moveTo(x - sw * 0.12, y + sh + S * 0.06); c.lineTo(x + sw * 1.12, y + sh + S * 0.06); c.stroke();
+    // a folder in the screen
+    const fw = sw * 0.38, fh = fw * 0.72, fx = w / 2 - fw / 2, fy = y + sh / 2 - fh / 2 + S * 0.01;
+    c.beginPath();
+    c.moveTo(fx, fy + fh * 0.15); c.lineTo(fx + fw * 0.38, fy + fh * 0.15); c.lineTo(fx + fw * 0.46, fy);
+    c.lineTo(fx, fy); c.closePath(); c.fill();
+    c.beginPath(); c.roundRect(fx, fy + fh * 0.12, fw, fh * 0.88, S * 0.02); c.fill();
+  } else if (kind === 'plans') {
+    const ids = ['claude', 'chatgpt', 'grok', 'antigravity'] as const;
+    const size = Math.min(h * 0.46, (w * 0.8) / 4.6), gap = (w - size * 4) / 5;
+    ids.forEach((id, i) => {
+      c.save();
+      c.translate(gap + i * (size + gap), (h - size) / 2);
+      c.scale(size / 24, size / 24);
+      c.fill(new Path2D(AI_LOGOS[id]), 'evenodd');
+      c.restore();
+    });
+  } else {
+    const ph = h * 0.78, pw = ph * 0.5, x = (w - pw) / 2, y = (h - ph) / 2;
+    c.lineWidth = S * 0.04;
+    c.beginPath(); c.roundRect(x, y, pw, ph, pw * 0.18); c.stroke();
+    // a padlock on the screen
+    const lw = pw * 0.46, lh = lw * 0.78, lx = w / 2 - lw / 2, ly = h / 2 - lh * 0.2;
+    c.lineWidth = S * 0.035;
+    c.beginPath(); c.arc(w / 2, ly, lw * 0.3, Math.PI, 0); c.lineTo(w / 2 + lw * 0.3, ly + 2); c.moveTo(w / 2 - lw * 0.3, ly + 2); c.lineTo(w / 2 - lw * 0.3, ly); c.stroke();
+    c.beginPath(); c.roundRect(lx, ly, lw, lh, lw * 0.14); c.fill();
+  }
+  const img = c.getImageData(0, 0, w, h).data;
+  const out = new Float32Array(W * H > 0 ? w * h : 0);
+  for (let i = 0; i < w * h; i++) out[i] = img[i * 4] / 255;
+  (out as Float32Array & { w?: number; h?: number }).w = w;
+  (out as Float32Array & { w?: number; h?: number }).h = h;
+  return out;
+}
+
+const masks = new Map<string, Float32Array & { w?: number; h?: number }>();
+
+/**
+ * A relief: horizontal engraved lines across the panel that rise and darken over the shape, so it stands out of the
+ * paper like an engraving. `t` is time in seconds: the lines roll gently, more on the flat paper than on the shape.
+ */
+export function drawRelief(canvas: HTMLCanvasElement, kind: Relief, W: number, H: number, t = 0) {
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+  }
+  const c = canvas.getContext('2d');
+  if (!c) return;
+  const key = `${kind}:${W}x${H}`;
+  let m = masks.get(key);
+  if (!m) { m = shapeMask(kind, W, H); masks.set(key, m); }
+  const mw = m.w!, mh = m.h!;
+  const at = (x: number, y: number) => {
+    const i = Math.min(mw - 1, Math.max(0, (x * mw / W) | 0)), j = Math.min(mh - 1, Math.max(0, (y * mh / H) | 0));
+    return m![j * mw + i];
+  };
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.fillStyle = PAPER;
+  c.fillRect(0, 0, W, H);
+  const gap = W < 500 ? 4.2 : 4.6, amp = Math.min(18, H * 0.055) * (kind === 'plans' ? 0.7 : 1), step = 4;
+  c.lineCap = 'round';
+  for (let y0 = -amp; y0 < H + amp; y0 += gap) {
+    // two strokes per line: the paper (light, thin) and the shape (dark, heavier)
+    const lo = new Path2D(), hi = new Path2D();
+    let px = 0, py = 0, pin = false;
+    for (let x = 0; x <= W + step; x += step) {
+      const v = at(x, y0);
+      const wave = Math.sin(x * 0.011 + y0 * 0.045 + t * 0.9) * 1.6 * (1 - v) + Math.sin(x * 0.004 - t * 0.5 + y0 * 0.01) * 1.2;
+      const y = y0 - v * amp + wave;
+      const inside = v > 0.32;
+      if (x > 0) {
+        const path = inside || pin ? hi : lo;
+        path.moveTo(px, py);
+        path.lineTo(x, y);
+      }
+      px = x; py = y; pin = inside;
+    }
+    c.strokeStyle = ink(0.24);
+    c.lineWidth = 0.7;
+    c.stroke(lo);
+    c.strokeStyle = ink(0.78);
+    c.lineWidth = 1.35;
+    c.stroke(hi);
+  }
 }

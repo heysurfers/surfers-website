@@ -43,7 +43,7 @@ const DOWNLOAD = {
 
 /**
  * A download button. With its link set in `downloads` it is a real link; while the link is empty it says the app is
- * coming soon and is plain text, not a link, in the same size so nothing moves when the link arrives.
+ * coming soon and is plain text, not a link, in the same look and size so nothing moves when the link arrives.
  */
 export function Download({ kind, look = 'solid', short }: { kind: keyof typeof downloads; look?: 'solid' | 'ghost'; short?: boolean }) {
   const d = DOWNLOAD[kind];
@@ -58,7 +58,7 @@ export function Download({ kind, look = 'solid', short }: { kind: keyof typeof d
     );
   }
   return (
-    <span className={`pill soon${short ? ' sm' : ''}`}>
+    <span className={`pill ${look} soon${short ? ' sm' : ''}`} title="Not out yet">
       {icon}
       {short ? 'Coming soon' : d.soon}
     </span>

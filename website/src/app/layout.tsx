@@ -4,6 +4,7 @@ import { Icons } from '@/components/bits';
 import { FirstScript, PageScript } from '@/components/page-script';
 import { site } from '@/lib/site';
 import './globals.css';
+import './mac.css';
 
 const instrumentSans = Instrument_Sans({
   subsets: ['latin'],
