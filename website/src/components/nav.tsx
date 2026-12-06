@@ -4,6 +4,8 @@ import { Logo } from './logo';
 const LINKS = [
   ['#crew', 'Crew'],
   ['#how', 'How it works'],
+  ['#plans', 'AI plans'],
+  ['#browser', 'Browser'],
   ['#phone', 'iPhone'],
   ['#trust', 'Privacy'],
 ];
