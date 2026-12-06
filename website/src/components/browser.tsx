@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import { LiveCat } from './live-cat';
 
@@ -10,11 +11,11 @@ import { LiveCat } from './live-cat';
  * sandboxes.ts.
  */
 const WHERE = [
-  { id: 'ego', name: 'Ego Lite', dot: '#16181B', note: 'In its own Task Spaces, with Ego’s own tools' },
-  { id: 'chrome', name: 'Chrome', dot: '#1A73E8', note: 'Your Chrome, with a separate Surfers profile' },
-  { id: 'brave', name: 'Brave', dot: '#FB542B', note: 'Your Brave, with a separate Surfers profile' },
-  { id: 'edge', name: 'Edge', dot: '#0F7BD6', note: 'Your Edge, with a separate Surfers profile' },
-  { id: 'sandbox', name: 'Sandbox', dot: '#23866A', note: 'A Linux desktop with Chromium, on your Mac or your server' },
+  { id: 'ego', name: 'Ego Lite', logo: '/browsers/ego.svg', note: 'In its own Task Spaces, with Ego’s own tools', chip: 'Task Space · Movie night' },
+  { id: 'chrome', name: 'Chrome', logo: '/browsers/chrome.svg', note: 'Your Chrome, with a separate Surfers profile', chip: 'Surfers profile' },
+  { id: 'brave', name: 'Brave', logo: '/browsers/brave.svg', note: 'Your Brave, with a separate Surfers profile', chip: 'Surfers profile' },
+  { id: 'edge', name: 'Edge', logo: '/browsers/edge.svg', note: 'Your Edge, with a separate Surfers profile', chip: 'Surfers profile' },
+  { id: 'sandbox', name: 'Sandbox', logo: '', note: 'A Linux desktop with Chromium, on your Mac or your server', chip: 'Chromium · Linux 1' },
 ] as const;
 type Where = (typeof WHERE)[number]['id'];
 
@@ -24,6 +25,24 @@ const EMAIL = 'sam.lee@icloud.com';
 const HALL = ['E', 'F', 'G', 'H'];
 const TAKEN = new Set(['E3', 'E4', 'E9', 'F1', 'F5', 'F6', 'F10', 'F11', 'G2', 'G3', 'G4', 'G10', 'H6', 'H7', 'H8', 'H12']);
 const LOOP_MS = 15000;
+
+/** A browser's own logo, or a little screen for the sandbox. */
+function Logo({ src }: { src: string }) {
+  if (src) return <Image className="brw-lg" src={src} alt="" width={18} height={18} unoptimized />;
+  return (
+    <svg className="brw-lg" viewBox="0 0 18 18" aria-hidden="true">
+      <rect x="1.5" y="2.5" width="15" height="10.5" rx="2.2" fill="#23866A" />
+      <path d="M5 6.2 7.2 8 5 9.8M8.8 10h3.6" stroke="#fff" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <path d="M6.5 16h5" stroke="#23866A" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** The cinema's favicon (or a plain globe on a new tab). */
+function Fav({ blank }: { blank?: boolean }) {
+  if (blank) return <svg className="brw-fav" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="#8B8D92" strokeWidth="1.3" /><path d="M1.8 8h12.4M8 1.8c2 2 2 10.4 0 12.4M8 1.8c-2 2-2 10.4 0 12.4" fill="none" stroke="#8B8D92" strokeWidth="1.1" /></svg>;
+  return <svg className="brw-fav" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="4" fill="#B83A3A" /><path d="M4 11.5V4.5h1.8l2.2 3.4 2.2-3.4H12v7h-1.8V7.6L8 10.8 5.8 7.6v3.9z" fill="#fff" /></svg>;
+}
 
 /** Where the pointer is at progress p: from one spot to the next, eased. */
 const PATH: [number, number, number][] = [
@@ -92,21 +111,18 @@ export function Browser() {
       <div className="brw-pick" role="radiogroup" aria-label="Where crew browse">
         {WHERE.map((x) => (
           <button key={x.id} type="button" role="radio" aria-checked={where === x.id} onClick={() => setWhere(x.id)}>
-            <i style={{ background: x.dot }} />{x.name}
+            <Logo src={x.logo} />{x.name}
           </button>
         ))}
-        <span className="brw-more">or another Chromium browser</span>
+        <span className="brw-more"><Image src="/browsers/chromium.svg" alt="" width={16} height={16} unoptimized />or another Chromium browser</span>
       </div>
       <p className="brw-note" key={w.id}>{w.note}</p>
 
       <div className={`brw-win ${where}${mine ? ' mine' : ''}`}>
         <div className="brw-chrome">
           <span className="m-lights"><i /><i /><i /></span>
-          <div className="brw-tabs">
-            {where === 'ego' && <span className="brw-space"><LiveCat id="siamese" size={16} reach={1} />Movie night: Book Doomsday seats</span>}
-            <span className="brw-tab"><i style={{ background: w.dot }} />{page === 'blank' ? 'New tab' : page === 'list' ? 'Doomsday · Harbour Cinemas' : 'Pick seats · Harbour Cinemas'}</span>
-          </div>
-          {sandbox && <span className="brw-sbx">Chromium · Linux 1</span>}
+          <span className="brw-tab"><Fav blank={page === 'blank'} /><span className="brw-tab-t">{page === 'blank' ? 'New tab' : page === 'list' ? 'Doomsday · Harbour Cinemas' : 'Pick seats · Harbour Cinemas'}</span></span>
+          <span className="brw-who"><Logo src={sandbox ? '/browsers/chromium.svg' : w.logo} /><span className="brw-who-t">{w.chip}</span></span>
         </div>
         <div className="brw-bar">
           <span className="brw-nav">‹ ›</span>
@@ -116,7 +132,7 @@ export function Browser() {
           {page === 'blank' && <div className="brw-blank"><LiveCat id="siamese" size={44} reach={2} /></div>}
           {page === 'list' && (
             <div className="brw-site in">
-              <div className="brw-brand">◑ Harbour Cinemas <small>Avengers: Doomsday</small></div>
+              <div className="brw-brand"><Fav />Harbour Cinemas <small>Avengers: Doomsday</small></div>
               <h5>Opening night · Thursday</h5>
               {[['7:00 pm', 'IMAX · Sold out', true], ['7:30 pm', 'IMAX · 38 seats left', false], ['9:45 pm', 'IMAX · 61 seats left', false]].map(([t, d, out], i) => (
                 <div key={String(t)} className={(i === 1 && p > 0.33 ? 'brw-sess hot' : 'brw-sess') + (out ? ' out' : '')}><b>{t}</b><small>{d}</small><span>{out ? 'Sold out' : 'Select'}</span></div>
@@ -125,7 +141,7 @@ export function Browser() {
           )}
           {page === 'form' && (
             <div className="brw-site in brw-seatpg">
-              <div className="brw-brand">◑ Harbour Cinemas <small>7:30 pm · IMAX · pick 2 seats</small></div>
+              <div className="brw-brand"><Fav />Harbour Cinemas <small>7:30 pm · IMAX · pick 2 seats</small></div>
               <div className="brw-scr">Screen</div>
               <div className="brw-hall">
                 {HALL.map((r) => (
@@ -143,7 +159,7 @@ export function Browser() {
                 <span>{part(EMAIL, p, 0.58, 0.65)}{p > 0.58 && p < 0.66 && <i className="m-caret" />}</span>
               </label>
               <div className="brw-row brw-pay">
-                <span className={p > 0.52 ? 'brw-cv in' : 'brw-cv'}>Row G · seats 7 and 8 · S$46</span>
+                <span className={p > 0.52 ? 'brw-cv in' : 'brw-cv'}>Row G · 7 and 8 · S$46</span>
                 <span className={p > 0.74 ? 'brw-submit wait' : 'brw-submit'}>Continue to payment</span>
               </div>
             </div>
