@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { LiveCat } from './live-cat';
-import { Icon } from './mac/icons';
 
 /**
  * Where crew browse, as the app offers it: My browser (your own Chrome, Brave, Edge or another Chromium browser,
@@ -19,14 +18,18 @@ const WHERE = [
 ] as const;
 type Where = (typeof WHERE)[number]['id'];
 
-const URL_TEXT = 'jobs.tidepool.co/product-designer';
-const FIELDS: [string, string][] = [['Full name', 'Sam Lee'], ['Email', 'sam@samlee.design'], ['Portfolio', 'samlee.design/work']];
+const URL_TEXT = 'tickets.harbourcinemas.com/doomsday';
+const EMAIL = 'sam.lee@icloud.com';
+/** The hall at 7:30 pm: rows E to H, 12 seats each; G7 and G8 are the two it picks. */
+const HALL = ['E', 'F', 'G', 'H'];
+const TAKEN = new Set(['E3', 'E4', 'E9', 'F1', 'F5', 'F6', 'F10', 'F11', 'G2', 'G3', 'G4', 'G10', 'H6', 'H7', 'H8', 'H12']);
 const LOOP_MS = 15000;
 
 /** Where the pointer is at progress p: from one spot to the next, eased. */
 const PATH: [number, number, number][] = [
-  [0, 58, 72], [0.08, 76, 14], [0.12, 76, 14], [0.22, 52, 52], [0.3, 88, 34], [0.38, 88, 34],
-  [0.44, 40, 27], [0.52, 40, 46], [0.6, 40, 64], [0.66, 16, 80], [0.74, 86, 80], [1, 86, 80],
+  [0, 58, 72], [0.08, 76, 14], [0.12, 76, 14], [0.22, 52, 52], [0.3, 88, 47], [0.38, 88, 47],
+  [0.44, 52.5, 46.5], [0.48, 52.5, 46.5], [0.51, 57.5, 46.5], [0.54, 57.5, 46.5], [0.58, 45, 69], [0.66, 45, 69],
+  [0.74, 82, 88], [1, 82, 88],
 ];
 function cursorAt(p: number) {
   let i = 0;
@@ -39,8 +42,8 @@ function cursorAt(p: number) {
 const part = (s: string, p: number, a: number, b: number) => s.slice(0, Math.round(s.length * Math.max(0, Math.min(1, (p - a) / (b - a)))));
 
 /**
- * A crew member using a real browser: it asks before a new site, opens the job, fills in the form, attaches the CV
- * and stops to ask you before it submits. Pick the browser (or a sandbox) and the window follows; Take control
+ * A crew member using a real browser: it asks before a new site, opens the cinema's page, picks the session and two
+ * seats, types where the tickets go and stops to ask you before it pays. Pick the browser (or a sandbox) and the window follows; Take control
  * stops it and hands you the mouse, as in the app.
  */
 export function Browser() {
@@ -81,7 +84,7 @@ export function Browser() {
   const url = asking ? '' : part(URL_TEXT, p, 0.12, 0.2);
   const page = p < 0.22 ? 'blank' : p < 0.38 ? 'list' : 'form';
   const [cx, cy] = cursorAt(p);
-  const clicking = [0.09, 0.36, 0.42, 0.5, 0.58, 0.64].some((t) => p > t && p < t + 0.015);
+  const clicking = [0.09, 0.36, 0.46, 0.52, 0.58].some((t) => p > t && p < t + 0.015);
   const who = sandbox ? 'Linux 1' : `your ${w.name}`;
 
   return (
@@ -100,8 +103,8 @@ export function Browser() {
         <div className="brw-chrome">
           <span className="m-lights"><i /><i /><i /></span>
           <div className="brw-tabs">
-            {where === 'ego' && <span className="brw-space"><LiveCat id="siamese" size={16} reach={1} />Job hunt: Apply to Tidepool</span>}
-            <span className="brw-tab"><i style={{ background: w.dot }} />{page === 'blank' ? 'New tab' : page === 'list' ? 'Product designer · Tidepool' : 'Apply · Tidepool'}</span>
+            {where === 'ego' && <span className="brw-space"><LiveCat id="siamese" size={16} reach={1} />Movie night: Book Doomsday seats</span>}
+            <span className="brw-tab"><i style={{ background: w.dot }} />{page === 'blank' ? 'New tab' : page === 'list' ? 'Doomsday · Harbour Cinemas' : 'Pick seats · Harbour Cinemas'}</span>
           </div>
           {sandbox && <span className="brw-sbx">Chromium · Linux 1</span>}
         </div>
@@ -113,42 +116,49 @@ export function Browser() {
           {page === 'blank' && <div className="brw-blank"><LiveCat id="siamese" size={44} reach={2} /></div>}
           {page === 'list' && (
             <div className="brw-site in">
-              <div className="brw-brand">◐ Tidepool <small>Careers</small></div>
-              <h5>Open roles</h5>
-              {[['Product designer', 'Remote · $140k–160k'], ['Design engineer', 'Sydney'], ['Brand designer', 'Remote']].map(([r, d], i) => (
-                <div key={r} className={i === 0 && p > 0.33 ? 'brw-job hot' : 'brw-job'}><b>{r}</b><small>{d}</small><span>Apply</span></div>
+              <div className="brw-brand">◑ Harbour Cinemas <small>Avengers: Doomsday</small></div>
+              <h5>Opening night · Thursday</h5>
+              {[['7:00 pm', 'IMAX · Sold out', true], ['7:30 pm', 'IMAX · 38 seats left', false], ['9:45 pm', 'IMAX · 61 seats left', false]].map(([t, d, out], i) => (
+                <div key={String(t)} className={(i === 1 && p > 0.33 ? 'brw-sess hot' : 'brw-sess') + (out ? ' out' : '')}><b>{t}</b><small>{d}</small><span>{out ? 'Sold out' : 'Select'}</span></div>
               ))}
             </div>
           )}
           {page === 'form' && (
-            <div className="brw-site in">
-              <div className="brw-brand">◐ Tidepool <small>Product designer</small></div>
-              {FIELDS.map(([l, v], i) => {
-                const a = 0.42 + i * 0.08;
-                return (
-                  <label key={l} className={p > a && p < a + 0.08 ? 'brw-f on' : 'brw-f'}>
-                    <small>{l}</small>
-                    <span>{part(v, p, a, a + 0.06)}{p > a && p < a + 0.07 && <i className="m-caret" />}</span>
-                  </label>
-                );
-              })}
-              <div className="brw-row">
-                <span className={p > 0.65 ? 'brw-cv in' : 'brw-cv'}><Icon name="folder" />Sam-Lee-CV.pdf</span>
-                <span className={p > 0.74 ? 'brw-submit wait' : 'brw-submit'}>Submit application</span>
+            <div className="brw-site in brw-seatpg">
+              <div className="brw-brand">◑ Harbour Cinemas <small>7:30 pm · IMAX · pick 2 seats</small></div>
+              <div className="brw-scr">Screen</div>
+              <div className="brw-hall">
+                {HALL.map((r) => (
+                  <div key={r} className="brw-hrow">
+                    {Array.from({ length: 12 }, (_, k) => {
+                      const id = `${r}${k + 1}`;
+                      const on = (id === 'G7' && p > 0.46) || (id === 'G8' && p > 0.52);
+                      return <i key={id} className={TAKEN.has(id) ? 'x' : on ? 'on' : ''} />;
+                    })}
+                  </div>
+                ))}
+              </div>
+              <label className={p > 0.58 && p < 0.67 ? 'brw-f brw-mail on' : 'brw-f brw-mail'}>
+                <small>Email for the tickets</small>
+                <span>{part(EMAIL, p, 0.58, 0.65)}{p > 0.58 && p < 0.66 && <i className="m-caret" />}</span>
+              </label>
+              <div className="brw-row brw-pay">
+                <span className={p > 0.52 ? 'brw-cv in' : 'brw-cv'}>Row G · seats 7 and 8 · S$46</span>
+                <span className={p > 0.74 ? 'brw-submit wait' : 'brw-submit'}>Continue to payment</span>
               </div>
             </div>
           )}
           {asking && (
             <div className="brw-ask">
               <LiveCat id="siamese" size={30} reach={1.4} />
-              <div><b>Job hunt wants to open jobs.tidepool.co</b><small>It asks before each new site.</small></div>
+              <div><b>Movie night wants to open tickets.harbourcinemas.com</b><small>It asks before each new site.</small></div>
               <span className={p > 0.08 ? 'go press' : 'go'}>Allow</span>
             </div>
           )}
           {p > 0.76 && (
             <div className="brw-q">
               <LiveCat id="siamese" size={30} reach={1.4} />
-              <div><b>Job hunt</b><span>Form’s filled in. One question before I submit: is your notice period still 4 weeks?</span></div>
+              <div><b>Movie night</b><span>Two IMAX seats, row G 7 and 8, for S$46. Pay with your card ending 4242?</span></div>
             </div>
           )}
           {!mine && (
@@ -158,7 +168,7 @@ export function Browser() {
           )}
         </div>
         <div className="brw-status">
-          <span className="brw-live"><i />{mine ? 'You have control' : `Job hunt is using ${who}`}</span>
+          <span className="brw-live"><i />{mine ? 'You have control' : `Movie night is using ${who}`}</span>
           <button type="button" onClick={() => setMine(!mine)}>{mine ? 'Hand back' : 'Take control'}</button>
         </div>
       </div>

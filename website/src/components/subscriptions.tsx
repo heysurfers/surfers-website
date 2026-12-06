@@ -29,7 +29,7 @@ const MODELS: Pick[] = [
 
 const CREW: { cat: CatId; name: string; job: string; pick: number }[] = [
   { cat: 'british-shorthair', name: 'Web app', job: 'Bug fixes and pull requests', pick: 0 },
-  { cat: 'siamese', name: 'Job hunt', job: 'Applications and trackers', pick: 2 },
+  { cat: 'bombay', name: 'Price watch', job: 'Your shopping list, at the best price', pick: 2 },
   { cat: 'orange-tabby', name: 'Lisbon trip', job: 'Flights and stays', pick: 3 },
   { cat: 'calico', name: 'Newsletter', job: 'Drafts every Friday', pick: 4 },
 ];

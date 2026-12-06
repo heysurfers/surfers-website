@@ -87,14 +87,14 @@ export function Web() {
 /** Real things people hand their crew, rolling by in two rows. */
 const ASKS: [CatId, string][] = [
   ['british-shorthair', 'Fix the login button on Safari'],
-  ['siamese', 'Find design roles in Sydney'],
+  ['siamese', 'Tell me when Doomsday tickets open'],
   ['orange-tabby', 'Flights to Lisbon under S$1,400'],
   ['tuxedo', 'How much did I spend on food?'],
   ['ragdoll', 'Find a cheaper car insurance'],
   ['bombay', 'Write the release notes for v2.3'],
   ['calico', 'Plan meals for the week'],
   ['maine-coon', 'Review the open pull requests'],
-  ['bengal', 'Track flats near the beach'],
+  ['bengal', 'Watch my shopping list for price drops'],
   ['abyssinian', 'Chase the missing receipts'],
   ['silver-tabby', 'Bump the deps and keep CI green'],
   ['snow-white', 'Draft this week’s newsletter'],

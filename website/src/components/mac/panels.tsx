@@ -16,38 +16,49 @@ function Head({ icon, tint, title, sub, onClose, extra }: { icon?: string; tint?
   );
 }
 
-const JOBS: [string, string, string, string, string][] = [
-  ['T', '#2F6FB0', 'Product designer', 'Tidepool · Remote · $140k–160k', 'Drafting'],
-  ['C', '#7B4FE0', 'Senior product designer', 'Canva · Hybrid, Surry Hills', 'Shortlisted'],
-  ['L', '#C8642B', 'Design lead', 'Longboard Labs · Hybrid', 'Shortlisted'],
-  ['A', '#23866A', 'Product designer, growth', 'Airwallex · Hybrid', 'Shortlisted'],
-  ['S', '#B83A5E', 'Brand and product designer', 'Saltwater Studio · Remote', 'Applied'],
+const SESSIONS: [string, string, string][] = [
+  ['7:30 pm', 'Harbour Cinemas · IMAX', 'Row G free'],
+  ['9:45 pm', 'Harbour Cinemas · IMAX', 'Row F free'],
+  ['8:15 pm', 'Bayside · IMAX', 'Row H free'],
 ];
-const STATUS = ['Shortlisted', 'Drafting', 'Applied'];
+/** The 7:30 pm hall: rows D to J, 16 seats each; taken seats are fixed so it looks the same every time. */
+const ROWS = ['D', 'E', 'F', 'G', 'H', 'I', 'J'];
+const TAKEN = new Set(['D3', 'D4', 'D9', 'D10', 'D11', 'E5', 'E6', 'E7', 'E8', 'E12', 'F1', 'F2', 'F8', 'F9', 'F10', 'F11', 'F14', 'G4', 'G5', 'G6', 'G7', 'G8', 'G9', 'G10', 'G11', 'G16', 'H6', 'H7', 'H12', 'H13', 'I1', 'I2', 'I3', 'I14', 'I15', 'J7', 'J8', 'J9']);
 
-function Jobs({ onClose }: { onClose: () => void }) {
-  const [st, setSt] = useState(JOBS.map((j) => j[4]));
+function Tickets({ onClose }: { onClose: () => void }) {
+  const [session, setSession] = useState(0);
+  const [mine, setMine] = useState<string[]>(['G12', 'G13']);
+  const toggle = (id: string) => setMine((m) => (m.includes(id) ? m.filter((x) => x !== id) : [...m, id].slice(-4)));
   return (
     <>
-      <Head icon="💼" tint="#1F7A4D" title="Job tracker" sub="App · Keeps its data" onClose={onClose} extra={<span className="m-chip"><Icon name="pen" />Comment</span>} />
+      <Head icon="🎬" tint="#B83A3A" title="Movie tickets" sub="App · Keeps its data" onClose={onClose} extra={<span className="m-chip"><Icon name="pen" />Comment</span>} />
       <div className="m-pb">
-        <h4 className="m-app-h">Job tracker</h4>
-        <p className="m-app-s">Product design, Sydney · updated just now</p>
-        <div className="m-stats">
-          <div><b>11</b>Found this week</div>
-          <div><b>5</b>Shortlisted</div>
-          <div><b>{st.filter((s) => s !== 'Shortlisted').length}</b>In progress</div>
-        </div>
-        {JOBS.map(([l, c, role, where], i) => (
-          <div key={role} className="m-row" style={{ animationDelay: `${i * 70}ms` }}>
-            <span className="m-letter" style={{ background: c }}>{l}</span>
-            <div className="m-row-t"><b>{role}</b><small>{where}</small></div>
-            {i === 0 && <em className="m-due">Closes Fri</em>}
-            <button type="button" className={`m-st ${st[i].toLowerCase()}`} title="Change status" onClick={() => setSt((s) => s.map((v, k) => (k === i ? STATUS[(STATUS.indexOf(v) + 1) % STATUS.length] : v)))}>
-              {st[i]}
+        <h4 className="m-app-h">Avengers: Doomsday</h4>
+        <p className="m-app-s">Opening night · Thursday · IMAX · 2 seats</p>
+        <span className="m-watch"><i />Tickets on sale now</span>
+        <div className="m-sess">
+          {SESSIONS.map(([t, where, free], i) => (
+            <button key={t + where} type="button" className={i === session ? 'on' : ''} onClick={() => setSession(i)}>
+              <b>{t}</b><small>{where}</small><em>{free}</em>
             </button>
-          </div>
-        ))}
+          ))}
+        </div>
+        <div className="m-hall">
+          <div className="m-screen">Screen</div>
+          {ROWS.map((r) => (
+            <div key={r} className="m-seats">
+              <small>{r}</small>
+              {Array.from({ length: 16 }, (_, k) => {
+                const id = `${r}${k + 1}`;
+                const taken = session === 0 ? TAKEN.has(id) : TAKEN.has(`${ROWS[(ROWS.indexOf(r) + session) % ROWS.length]}${k + 1}`);
+                return (
+                  <button key={id} type="button" disabled={taken} title={id} aria-label={`Seat ${id}`} className={taken ? 'x' : mine.includes(id) ? 'on' : ''} onClick={() => toggle(id)} />
+                );
+              })}
+            </div>
+          ))}
+        </div>
+        <div className="m-pick-ft"><span>{mine.length ? `Row ${[...new Set(mine.map((m) => m[0]))].join(', ')} · seats ${mine.map((m) => m.slice(1)).join(', ')}` : 'Tap seats to pick'}</span><b>S${mine.length * 23}</b></div>
       </div>
     </>
   );
@@ -185,7 +196,7 @@ export function TaskPane({ title, done, merged, onMerge, onClose }: { title: str
 }
 
 export function AppPanel({ kind, onClose }: { kind: Exclude<PanelKind, 'task'>; onClose: () => void }) {
-  if (kind === 'jobs') return <Jobs onClose={onClose} />;
+  if (kind === 'tickets') return <Tickets onClose={onClose} />;
   if (kind === 'spend') return <Spend onClose={onClose} />;
   if (kind === 'flights') return <Flights onClose={onClose} />;
   return <Renewals onClose={onClose} />;

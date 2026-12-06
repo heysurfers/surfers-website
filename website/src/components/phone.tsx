@@ -9,7 +9,7 @@ type Note = { cat: CatId; who: string; text: string; acts: [string, string][] };
 /** What lands on the lock screen, in order, and what each button does. Answers go back to the crew member. */
 const NOTES: Note[] = [
   { cat: 'british-shorthair', who: 'Web app', text: 'Ready: login works on Safari. All 18 tests pass.', acts: [['Review', 'Opened on your Mac'], ['Merge', 'Merged into main ✓']] },
-  { cat: 'siamese', who: 'Job hunt', text: 'One question before I submit Tidepool: is your notice period still 4 weeks?', acts: [['4 weeks', 'Sent. Submitting now'], ['2 weeks', 'Sent. Submitting now']] },
+  { cat: 'siamese', who: 'Movie night', text: 'Doomsday opening night tickets just opened. Row G at 7:30 pm is free. Book 2 seats?', acts: [['Later', 'Okay, still watching row G'], ['Book it', 'Booked ✓ Row G, seats 12 and 13']] },
   { cat: 'orange-tabby', who: 'Lisbon trip', text: 'Price drop: Qatar Airways is now S$1,214. Want me to hold it?', acts: [['Not yet', 'Okay, still watching'], ['Hold it', 'Held until 6 pm ✓']] },
 ];
 

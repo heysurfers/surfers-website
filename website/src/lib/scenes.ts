@@ -4,7 +4,7 @@ import type { CatId } from './cat-art';
  * The crew the hero's app plays, one real use case each. Words follow the Mac app's own (Fixed and left, Next, Merge
  * it, App · Keeps its data). Reply text uses **bold** and lines starting "1. " for lists, as the app renders them.
  */
-export type PanelKind = 'jobs' | 'task' | 'spend' | 'flights' | 'renewals';
+export type PanelKind = 'tickets' | 'task' | 'spend' | 'flights' | 'renewals';
 
 export type Attach =
   | { kind: 'app'; title: string; icon: string; tint: string; panel: PanelKind }
@@ -30,21 +30,21 @@ export type Scene = {
 
 export const SCENES: Scene[] = [
   {
-    id: 'jobs',
+    id: 'movie',
     cat: 'siamese',
-    name: 'Job hunt',
-    job: 'Finding design roles',
-    preview: 'Five roles in your Job tracker',
+    name: 'Movie night',
+    job: 'Watching Doomsday tickets',
+    preview: 'Row G is free for opening night',
     time: '22:55',
-    working: 'Reading 6 job boards',
-    prompt: 'Find senior product design roles in Sydney. Remote is fine, skip agencies.',
+    working: 'Checking 3 cinemas',
+    prompt: 'Tell me the moment Avengers: Doomsday IMAX tickets open. Opening night, 2 seats in the middle.',
     reply:
-      'Found 11 roles posted since Monday and skipped 4 agencies. The five best fits are in your Job tracker App:\n1. **Product designer**, Tidepool (remote), $140k to $160k\n2. **Senior product designer**, Canva (hybrid)\n3. **Design lead**, Longboard Labs (hybrid)\nTidepool closes on Friday. Want me to start the application?',
-    attach: { kind: 'app', title: 'Job tracker', icon: '💼', tint: '#1F7A4D', panel: 'jobs' },
+      'Opening night IMAX tickets just went on sale. Three sessions still have two seats together in the middle:\n1. **7:30 pm**, Harbour Cinemas IMAX, row G\n2. **9:45 pm**, Harbour Cinemas IMAX, row F\n3. **8:15 pm**, Bayside IMAX, row H\nRow G at 7:30 is the best view. Want me to book it?',
+    attach: { kind: 'app', title: 'Movie tickets', icon: '🎬', tint: '#B83A3A', panel: 'tickets' },
     ask: {
       options: [
-        ['Yes, start Tidepool', 'On it. I filled in their form with your portfolio and CV. One question before I submit: is your notice period still 4 weeks?'],
-        ['Not yet', 'No problem. I’ll keep the tracker current and tell you before Friday.'],
+        ['Book row G', 'Booked. Two IMAX seats, row G 12 and 13, Thursday 7:30 pm, S$46. The tickets are in your email and your Movie tickets App.'],
+        ['Not yet', 'Okay. I’ll keep an eye on row G and tell you before it fills up.'],
       ],
     },
   },

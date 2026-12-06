@@ -13,7 +13,7 @@ export function Hero() {
         <div className="hero-top">
           <span className="avail"><i />For Mac and iPhone · on the AI plan you already pay for</span>
           <h1><span className="hl">Work. Personal.</span><br /><em className="hl d2">All in one.</em></h1>
-          <p className="lede hl d3">A crew of AI teammates on your Mac. Hand them the bug fix, the job hunt, the trip to Lisbon. They work in the background and bring back the finished thing.</p>
+          <p className="lede hl d3">A crew of AI teammates on your Mac. Hand them the bug fix, the movie tickets, the trip to Lisbon. They work in the background and bring back the finished thing.</p>
           <div className="ctas hl d4" id="hero-cta">
             <Download kind="mac" />
             <Download kind="ios" look="ghost" />

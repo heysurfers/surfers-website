@@ -254,7 +254,7 @@ export function MacApp({ at, auto, onPick, onMood, onDone }: { at: number; auto:
           {scene.attach.kind === 'task' ? (
             <TaskPane title={scene.attach.title} done={play.task} merged={play.merged} onMerge={() => set(scene.id, { merged: true })} onClose={() => set(scene.id, { panel: false })} />
           ) : (
-            <AppPanel kind={scene.attach.panel as 'jobs'} onClose={() => set(scene.id, { panel: false })} />
+            <AppPanel kind={scene.attach.panel as 'tickets'} onClose={() => set(scene.id, { panel: false })} />
           )}
         </div>
       )}
