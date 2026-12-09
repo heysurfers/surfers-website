@@ -3,7 +3,7 @@ import type { AiId } from '@/lib/ai-logos';
 import type { Relief } from '@/lib/art';
 import type { CatId } from '@/lib/cat-art';
 import { Art } from './art';
-import { AiLogo, Cat, Download } from './bits';
+import { AiLogo, Cat, Download, WindowsNote } from './bits';
 import { Flows } from './flows';
 import { Logo } from './logo';
 import { Browser } from './browser';
@@ -150,7 +150,7 @@ export function PhoneSection() {
 }
 
 const TRUST: [string, string, Relief][] = [
-  ['Your files stay home', 'Work happens in copies on your Mac. Nothing goes to our servers.', 'mac'],
+  ['Your files stay home', 'Work happens in copies on your computer. Nothing goes to our servers.', 'mac'],
   ['Your plans, not ours', 'Use the Claude, ChatGPT, Grok or Antigravity plan you already have. No markup.', 'plans'],
   ['Sealed to your iPhone', 'Mac and phone talk end to end encrypted. The relay can’t read a word.', 'phone'],
 ];
@@ -181,11 +181,13 @@ export function Finale() {
         <Art motif="sunset" seed={2}>
           <Logo size={84} />
           <h2>Paddle <em>out.</em></h2>
-          <p className="lede">Get Surfers on your Mac, then pair your iPhone. Your crew is ready when you are.</p>
+          <p className="lede">Get Surfers on your Mac or Windows PC, then pair your iPhone. Your crew is ready when you are.</p>
           <div className="ctas">
             <Download kind="mac" />
+            <Download kind="windows" look="ghost" />
             <Download kind="ios" look="ghost" />
           </div>
+          <WindowsNote />
         </Art>
       </div>
     </section>
@@ -197,7 +199,7 @@ export function DockCta() {
   return (
     <div className="dockcta" id="dockcta">
       <Logo size={24} />
-      <span className="dc-t"><b>Surfers</b><small>Your crew, on your Mac</small></span>
+      <span className="dc-t"><b>Surfers</b><small>Your crew, on your computer</small></span>
       <Download kind="mac" short />
     </div>
   );
