@@ -1,5 +1,5 @@
 import { site } from '@/lib/site';
-import { Download } from './bits';
+import { Download, WindowsNote } from './bits';
 import { Showcase } from './showcase';
 
 /**
@@ -11,13 +11,15 @@ export function Hero() {
     <header className="hero" id="top">
       <div className="wrap">
         <div className="hero-top">
-          <span className="avail"><i />For Mac and iPhone · on the AI plan you already pay for</span>
+          <span className="avail"><i />For Mac, Windows and iPhone · on the AI plan you already pay for</span>
           <h1><span className="hl">Work. Personal.</span><br /><em className="hl d2">All in one.</em></h1>
-          <p className="lede hl d3">A crew of AI teammates on your Mac. Hand them the bug fix, the movie tickets, the trip to Lisbon. They work in the background and bring back the finished thing.</p>
+          <p className="lede hl d3">A crew of AI teammates on your Mac or PC. Hand them the bug fix, the movie tickets, the trip to Lisbon. They work in the background and bring back the finished thing.</p>
           <div className="ctas hl d4" id="hero-cta">
             <Download kind="mac" />
+            <Download kind="windows" look="ghost" />
             <Download kind="ios" look="ghost" />
           </div>
+          <WindowsNote />
           {site.heroNote && <p className="hero-note">{site.heroNote}</p>}
         </div>
         <Showcase />
