@@ -34,8 +34,8 @@ export const site = {
  *   windows: https://github.com/lucassimzq/surfers/releases/latest/download/Surfers-windows-setup.exe
  */
 export const downloads = {
-  mac: '',
-  windows: '',
+  mac: 'https://github.com/lucassimzq/surfers/releases/latest/download/Surfers-mac.dmg',
+  windows: 'https://github.com/lucassimzq/surfers/releases/latest/download/Surfers-windows-setup.exe',
   ios: '',
 };
 
