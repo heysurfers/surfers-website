@@ -1,33 +1,25 @@
 /**
- * The page's few lines of plain script, inline at the end of the body so they run before React loads. The page works
- * without them: they mark a hidden tab (nothing animates in it), give the nav its bar once the page scrolls, fade
- * blocks up as they scroll in (.rv gets .in), and show the small download bar while the hero's buttons and the final
- * ones are both off screen.
+ * The page's few lines of plain script. The first runs before anything is drawn: it marks which system the visitor is
+ * on, so the right download comes first. The second makes "Send the link to my computer" share the page's address, or
+ * copy it where there is no share sheet. Without script the page shows both downloads.
  */
-const JS = `(function(){
-var d=document,h=d.documentElement;
-function vis(){h.toggleAttribute('data-hidden',d.hidden)}
-vis();d.addEventListener('visibilitychange',vis);
-var nav=d.querySelector('.nav');
-if(nav){var s=function(){nav.classList.toggle('stuck',scrollY>8)};s();addEventListener('scroll',s,{passive:true})}
-if(!('IntersectionObserver' in window)){h.classList.add('no-io');return}
-var rv=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');rv.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px'});
-d.querySelectorAll('.rv').forEach(function(el){rv.observe(el)});
-var dock=d.getElementById('dockcta'),top=d.getElementById('hero-cta'),fin=d.getElementById('get'),a=true,b=false;
-if(dock&&top&&fin){
-  var up=function(){dock.classList.toggle('show',!a&&!b)};
-  new IntersectionObserver(function(es){a=es[0].isIntersecting||es[0].boundingClientRect.top>0;up()}).observe(top);
-  new IntersectionObserver(function(es){b=es[0].isIntersecting;up()},{threshold:.2}).observe(fin);
-}
-})();`;
+const FIRST = `(function(n,h){
+var u=n.userAgent,touch=n.maxTouchPoints>1&&/Mac/.test(n.platform);
+h.dataset.os=/iPhone|iPad|iPod|Android/.test(u)||touch?'phone':/Win/.test(n.platform)?'windows':'mac';
+})(navigator,document.documentElement)`;
 
-/** First thing in the body: marks that script runs (html.js), so blocks can wait to fade in and the nav starts clear. */
-const FIRST = "document.documentElement.classList.add('js')";
+const LAST = `document.addEventListener('click',function(e){
+var b=e.target.closest&&e.target.closest('[data-send]');if(!b)return;
+var url=location.origin+'/',say=function(t){var was=b.textContent;b.textContent=t;setTimeout(function(){b.textContent=was},2400)};
+if(navigator.share)navigator.share({title:'Surfers',url:url}).catch(function(){});
+else if(navigator.clipboard)navigator.clipboard.writeText(url).then(function(){say('Link copied')},function(){say(url)});
+else say(url);
+})`;
 
 export function FirstScript() {
   return <script dangerouslySetInnerHTML={{ __html: FIRST }} />;
 }
 
-export function PageScript() {
-  return <script dangerouslySetInnerHTML={{ __html: JS }} />;
+export function LastScript() {
+  return <script dangerouslySetInnerHTML={{ __html: LAST }} />;
 }

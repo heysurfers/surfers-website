@@ -2,7 +2,7 @@
  * The logos of the AIs Surfers runs on, the same drawings the Mac app uses (app/src/ui/agent-logos.ts).
  * Paths are from Lobe Icons (@lobehub/icons-static-svg on npm, MIT; https://lobehub.com/icons), drawn from each brand's
  * logo. The logos are the companies' trademarks, shown only to say which AI you can connect.
- * Claude keeps its brand colour; the others are one-colour marks and draw in the text colour.
+ * One-colour marks, all drawn in the text colour.
  */
 export const AI_LOGOS = {
   claude:

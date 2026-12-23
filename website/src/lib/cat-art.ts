@@ -1,5 +1,5 @@
 // Made by `make cats` (scripts/cats.mjs) from the Mac app's cat drawing, app/src/ui/cat-svg.tsx. Do not edit by hand.
-export const CAT_VIEWBOX = '16 17 86 86';
+export const CAT_VIEWBOX = '16.67 20.71 86 86';
 /** The head outline every cat is clipped to, as the id "cat-clip". */
 export const CAT_CLIP = "<path d=\"M 59.0 39.5 C 64.8 39.5, 69.2 40.2, 72.6 41.3 C 76.6 34.8, 81.2 31.8, 84.8 32.8 C 88.2 33.8, 89.8 37.5, 90.0 42.6 C 90.2 46.0, 90.1 48.8, 89.8 51.0 C 94.6 57.8, 96.6 66.2, 95.3 75.2 C 93.2 87.6, 80.2 96.0, 60.0 96.0 C 39.0 96.0, 25.4 87.6, 23.6 74.6 C 22.3 65.2, 24.6 56.8, 29.2 50.2 C 28.4 44.6, 28.8 37.2, 32.0 32.8 C 35.2 28.8, 40.4 31.2, 46.2 40.5 C 49.8 39.8, 54.2 39.5, 59.0 39.5 Z\"></path>";
 export const CAT_ART = {

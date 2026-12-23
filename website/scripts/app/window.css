@@ -1,0 +1,44 @@
+/* What the page adds to the app's own styles: the window fits its box on the page, narrow boxes show one pane, and the
+   parts of a chat come in one after another. capture.mjs puts this after the app's styles in public/app/window.css. */
+:host { display: block; position: absolute; inset: 0; height: auto; background: transparent; }
+.frame { visibility: visible; position: absolute; inset: 0; overflow: hidden; container: window / inline-size; }
+.app, .iconbtn.side-toggle { position: absolute; }
+.app { inset: 0; }
+.app, .app * { cursor: default; }
+.app [data-go], .app [data-go] * { cursor: pointer; }
+.app .scroll { overscroll-behavior: auto; }
+/* An App's panel as wide as the app makes it; the pull request a little narrower, as if its edge was dragged. */
+.app .aw.aw-split { width: 38.6% !important; animation: none; }
+.app .aw.prw { width: 44% !important; }
+.app textarea, .app input { pointer-events: none; }
+
+@container window (max-width: 1300px) {
+  .app .aw.prw { width: 43% !important; }
+  .app .g-ptitle .head-at { display: none; }
+}
+/* No room for three panes: a job shows its changes, an App waits on its card in the chat. */
+@container window (max-width: 1040px) {
+  .app .g-panel.task-panel, .app .aw:not(.prw) { display: none !important; }
+  .app .aw.prw { flex: 1 !important; width: auto !important; }
+}
+/* No room for the sidebar either, as with it closed in the app. */
+@container window (max-width: 760px) {
+  .app nav.side, .app .iconbtn.side-toggle { display: none !important; }
+  .app .main, .app .aw.prw { border-left: 0; }
+  /* The preview on an App's card, drawn larger so it can be read here. */
+  .app .art-thumb > [data-page] { width: 200%; transform: scale(.5); }
+  .app .aw.prw .prw-top { padding-left: 96px; }
+  .app .aw.prw .prw-top > .iconbtn:not(:last-child) { display: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes part-in { from { opacity: 0; transform: translateY(10px); } }
+  .app[data-play] :is(.user-msg, .reply, .artifact-card, .aw) { animation: none; }
+  .app[data-play='first'] .user-msg { animation: part-in .5s cubic-bezier(.2, .8, .2, 1) .5s both; }
+  .app[data-play='first'] .reply { animation: part-in .6s cubic-bezier(.2, .8, .2, 1) 1.3s both; }
+  .app[data-play='working'] .chatcol > * { animation: part-in .35s cubic-bezier(.2, .8, .2, 1) both; }
+  .app[data-play='done'] .reply { animation: part-in .5s cubic-bezier(.2, .8, .2, 1) both; }
+  .app[data-play='done'] .aw:not(.prw) { animation: part-in .5s cubic-bezier(.2, .8, .2, 1) .25s both; }
+  .app[data-play='answer'] .user-msg:nth-last-child(2) { animation: part-in .35s cubic-bezier(.2, .8, .2, 1) both; }
+  .app[data-play='answer'] .reply:last-child { animation: part-in .5s cubic-bezier(.2, .8, .2, 1) .7s both; }
+}

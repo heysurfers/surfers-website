@@ -4,8 +4,8 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   async headers() {
-    // The cat faces change only when `make cats` runs, so browsers may keep them for a week.
-    return [{ source: '/cats.svg', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }] }];
+    // The app window's files are asked for with ?v=<their hash> (lib/app-crew.ts), so browsers may keep them for good.
+    return [{ source: '/app/:file*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] }];
   },
 };
 
