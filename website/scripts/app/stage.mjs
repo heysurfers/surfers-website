@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { CREWS, JOB, NOW, PROJECTS, dress } from './demo.mjs';
+import { CREWS, GROUP, JOB, NOW, PROJECTS, cinema, dress } from './demo.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -43,7 +43,7 @@ export async function stage(app, { width = 1240, height = 780, scale = 2, scheme
     if (!r.ok) throw new Error(`${url}: ${await r.text()}`);
     return r.json();
   };
-  const ids = {};
+  const ids = { group: 'move' };
   for (const c of [...CREWS].reverse()) ids[c.id] = (await post('/api/projects', { name: c.name, avatar: c.avatar })).id;
   for (const p of [...PROJECTS].reverse()) ids[p.id] = (await post('/api/projects', { name: p.name, avatar: p.avatar, folders: [repo(p.repo)] })).id;
 
@@ -52,10 +52,19 @@ export async function stage(app, { width = 1240, height = 780, scale = 2, scheme
   const page = await context.newPage();
   page.setDefaultTimeout(8000);
   await page.clock.setFixedTime(NOW);
-  const at = { crew: CREWS[0].id, state: 'done' };
+  const at = { crew: CREWS[0].id, state: 'done', step: 0, merged: false, ask: false };
   await routeScene(page, (s) => dress(s, ids, at));
   const appPage = (name) => fs.readFileSync(path.join(HERE, name), 'utf8');
   await page.route('**/api/projects/*/files/**', (r) => r.fulfill({ contentType: 'text/html', body: appPage(new URL(r.request().url()).pathname.split('/').pop()) }));
+  // The browser it watches: a picture of cinema.html, and every AI the app knows connected.
+  const shot = await context.newPage();
+  await shot.setViewportSize({ width: 1100, height: 690 });
+  await shot.setContent(cinema(appPage('cinema.html')));
+  const image = (await shot.screenshot({ type: 'jpeg', quality: 80, scale: 'css' })).toString('base64');
+  await shot.close();
+  await page.route('**/api/computers/mac/frame**', (r) => r.fulfill({ json: { image, width: 1100, height: 690, mime: 'image/jpeg' } }));
+  await page.route('**/api/computers', (r) => r.fulfill({ json: { docker: { state: 'missing' }, local: [], mac: { id: 'mac', name: 'My browser', image: 'chromium', location: 'mac', browser: 'Google Chrome', browserId: 'com.google.Chrome', browsers: [{ id: 'com.google.Chrome', name: 'Google Chrome', tested: true }], signedIn: true, state: 'running', active: { queued: [] } } } }));
+  await page.route('**/api/agents', async (r) => { const j = await (await r.fetch()).json(); for (const a of j.agents) a.ready = a.id !== 'gemini'; await r.fulfill({ json: j }); });
   const files = JOB.files.map(({ path, added, removed, status }) => ({ path, added, removed, status }));
   const changes = { taskId: JOB.id, folderName: 'recipe-app', branch: JOB.pr.branch, baseBranch: 'main', files, source: 'copy' };
   const sum = (k) => files.reduce((n, f) => n + f[k], 0);
@@ -81,14 +90,57 @@ export async function stage(app, { width = 1240, height = 780, scale = 2, scheme
       await page.locator('.prow', { hasText: CREWS.find((c) => c.id === id).name }).first().click();
       await still();
     },
-    /** Shows Projects with the demo job open and its changes beside it, with one note on a line. */
-    async job() {
+    /** Opens the side panel beside a chat that uses the browser, on its live picture. */
+    async watch() {
+      if (!(await page.locator('.panel.open').count())) await page.locator('.head-pill').click();
+      const tab = page.locator('[data-computer-button]');
+      if (!(await page.locator('.cm-remote-img').count()) && await tab.count()) await tab.click();
+      await page.locator('.cm-remote-img').waitFor();
+      await still();
+    },
+    async unwatch() {
+      if (await page.locator('.panel.open').count()) await page.locator('.head-pill').click();
+      await still();
+    },
+    /** Shows how close each plan is to its limit: Settings, Usage. */
+    async limits() {
+      Object.assign(at, { crew: CREWS[0].id, state: 'done' });
+      await page.goto(`${base}/?t=demo`);
+      await page.keyboard.press('Meta+,');
+      await page.getByRole('button', { name: 'Usage', exact: true }).first().click();
+      await page.locator('.ut-grid').waitFor();
+      await still();
+    },
+    /** Opens the list of AIs a crew member can run on. */
+    async ais(id) {
+      await this.crew(id);
+      await page.locator('.model-chip').click();
+      await page.getByText('All AIs').click();
+      await page.locator('.tm-ais').waitFor();
+      await still();
+    },
+    /** Shows the group with its thread open: 'working' or 'done'. */
+    async group(state = 'done') {
+      Object.assign(at, { crew: GROUP.id, state });
+      await page.goto(`${base}/?t=demo`);
+      await page.locator('.rail-btn[data-space="crews"]').click();
+      await page.getByRole('button', { name: new RegExp(`^${GROUP.name}`) }).first().click();
+      const thread = page.locator('.g-thread-body');
+      await still();
+      if (!(await thread.isVisible())) await page.locator('.g-replies').last().click();
+      await thread.waitFor();
+      await still();
+    },
+    /** Shows Projects with the demo job open and its changes beside it; `note` leaves a note on one line. */
+    async job({ note = false } = {}) {
       Object.assign(at, { crew: CREWS[0].id, state: 'done' });
       await page.goto(`${base}/?t=demo`);
       await page.locator('.rail-btn[data-space="projects"]').click();
       await page.locator(`.srow.job[data-job="${JOB.id}"]`).click();
       await page.locator('.task-panel').waitFor();
       await page.getByRole('button', { name: 'Changes', exact: true }).click();
+      if (at.merged) await page.locator('.prw-tab', { hasText: `#${JOB.pr.number}` }).click();
+      if (!note) return still();
       const line = page.locator('.df-line', { hasText: JOB.note.line }).first();
       await line.click();
       await page.locator('.df-notebox textarea').fill(JOB.note.text);

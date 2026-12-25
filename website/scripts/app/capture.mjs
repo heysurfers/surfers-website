@@ -2,16 +2,16 @@
 //   node scripts/app/capture.mjs <Surfers repo>/app      (make app-window MAC=<Surfers repo>)
 // The app must be built first (npm ci && npm run build in its app/ folder). It runs on the fake engine with the made-up
 // crew in demo.mjs, so nothing on the page is a drawing of the app and nothing in it is anybody's.
-// Writes src/lib/app-window.json (the two windows the page opens with), src/lib/app-crew.ts (their names and words),
-// public/app/window.css (the styles, plus window.css here) and public/app/scenes.json (the other chats, fetched when
-// someone picks one).
+// Writes src/lib/app-window.json (the window the page opens with, and the smaller pieces further down), src/lib/app-crew.ts
+// (each story's words), src/app/window.jpg (the same window for the share card), public/app/window.css (the styles, plus window.css here) and public/app/scenes.json (every frame
+// of every story, fetched once the page is up).
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { CREWS, JOB } from './demo.mjs';
+import { CREWS, GROUP, JOB, cinema } from './demo.mjs';
 import { stage } from './stage.mjs';
 
 const app = path.resolve(process.argv[2] || '');
@@ -69,7 +69,7 @@ function css() {
 // ---------- the markup ----------
 
 /** The window's markup, without what a picture of it can't use: hidden parts, names for screen readers, tips, focus. */
-const markup = (page, wanted) => page.evaluate(({ wanted, crews, job }) => {
+const markup = (page, wanted) => page.evaluate(({ wanted, crews, job, group }) => {
   const seen = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 || r.height > 0; };
   const win = document.querySelector('.app');
   const copy = win.cloneNode(true);
@@ -79,19 +79,22 @@ const markup = (page, wanted) => page.evaluate(({ wanted, crews, job }) => {
   live.forEach((el, i) => {
     const to = all[i];
     if (el.closest('svg') && el.tagName !== 'svg') { if (el.tagName === 'title') drop.push(to); return; }
-    if (['side-gutter', 'aw-gutter', 'tip-bubble', 'split-gutter', 'mact'].some((c) => el.classList.contains(c)) || getComputedStyle(el).display === 'none' || (el.id === 'side-panel') || (!seen(el) && !el.children.length && !el.textContent)) return drop.push(to);
-    if (el.tagName === 'IFRAME') {
+    if (['side-gutter', 'aw-gutter', 'tip-bubble', 'split-gutter', 'mact'].some((c) => el.classList.contains(c)) || getComputedStyle(el).display === 'none' || (el.id === 'side-panel' && !el.matches('.open')) || (!seen(el) && !el.children.length && !el.textContent)) return drop.push(to);
+    // An App's frame and the live picture of a browser become a box that capture.mjs fills with that page (fill).
+    const live = el.matches('.cm-remote-img');
+    if (el.tagName === 'IFRAME' || live) {
       const box = document.createElement('div');
       for (const a of ['class', 'style']) if (el.getAttribute(a)) box.setAttribute(a, el.getAttribute(a));
-      box.dataset.page = '';
+      box.dataset.page = live ? 'cinema' : 'price-watch';
       to.replaceWith(box);
       return;
     }
     // Where a click goes (app-window.tsx reads data-go).
     const text = el.textContent.trim();
-    if (el.matches('.prow')) { const c = crews.find((x) => text.startsWith(x.name)); if (c) to.dataset.go = c.id; }
+    if (el.matches('.prow')) { const c = crews.find((x) => text.startsWith(x.name)); if (c) to.dataset.go = c.id; else if (text.startsWith(group.name)) to.dataset.go = group.id; }
     if (el.matches('.rail-btn')) to.dataset.go = el.dataset.space;
     if (el.matches('.srow.job') && el.dataset.job === job) to.dataset.go = 'projects';
+    if (el.matches('button') && /^Merge/.test(text)) to.dataset.go = 'merged';
     for (const a of [...to.attributes]) {
       if (/^(aria-(?!current|pressed|selected|expanded)|data-(?!go|space|page|placeholder)|title|role|id|name|autocomplete|spellcheck|draggable|enterkeyhint)/.test(a.name)) to.removeAttribute(a.name);
     }
@@ -107,23 +110,59 @@ const markup = (page, wanted) => page.evaluate(({ wanted, crews, job }) => {
   const html = side.outerHTML;
   side.remove();
   return { side: html, rest: copy.innerHTML };
-}, { wanted, crews: CREWS.map(({ id, name }) => ({ id, name })), job: JOB.id });
+}, { wanted, crews: CREWS.map(({ id, name }) => ({ id, name })), job: JOB.id, group: { id: GROUP.id, name: GROUP.name } });
 
-/** An App's page, inside the element that held its frame: its own shadow root, as the frame was its own page. */
-const withPage = (html, page) => {
-  if (!page) return html;
-  const doc = fs.readFileSync(path.join(site, 'scripts/app', `${page}.html`), 'utf8')
-    .replace(/<!doctype html>|<meta[^>]*>/gi, '').replace(/:root/g, ':host').replace(/(^|\n)body\{/g, '$1.page{min-height:100%;').replace(/'Instrument Sans'/g, 'var(--font-sans)')
-    .replace(/<\/style>/, '</style><div class="page">').replace(/\n+/g, '') + '</div>';
-  return html.replace(/(<div[^>]*data-page=""[^>]*>)<\/div>/g, (_all, open) => `${open}<template shadowrootmode="open">${doc}</template></div>`);
+/**
+ * The pages inside the app (an App, the browser it uses), each in its own shadow root, as each was its own page. The
+ * browser is a picture that fits its box, so its page is measured in the box's width; `over` is the page once used.
+ */
+const fill = (html, over) => html.replace(/(<div[^>]*data-page="([\w-]+)"[^>]*>)<\/div>/g, (_all, open, name) => {
+  let doc = cinema(fs.readFileSync(path.join(site, 'scripts/app', `${name}.html`), 'utf8'));
+  if (name === 'cinema') doc = doc.replace(/<style>[^]*<\/style>/, (css) => css.replace(/(-?[\d.]+)px/g, (_px, n) => `${+(n / 11).toFixed(3)}cqw`));
+  doc = doc.replace(/<!doctype html>|<meta[^>]*>/gi, '').replace(/:root/g, ':host').replace(/(^|\n)body\{/g, '$1.page{min-height:100%;').replace(/'Instrument Sans'/g, 'var(--font-sans)')
+    .replace(/<\/style>/, `</style><div class="page${over ? ' over' : ''}">`).replace(/\n+/g, '') + '</div>';
+  return `${open}<template shadowrootmode="open">${doc}</template></div>`;
+});
+
+/** One piece of a screen with the elements it sits in, which keep the app's styles on it and take no room themselves. */
+const piece = async (page, selector) => {
+  await mark(page);
+  return page.evaluate((selector) => {
+    const el = document.querySelector(selector);
+    let out = el.cloneNode(true);
+    // Of a file with a note in it, the lines around the note.
+    const lines = [...out.children], pin = lines.findIndex((x) => x.querySelector('.df-pin') || x.matches('.df-pin'));
+    if (pin >= 0) lines.forEach((x, i) => { if (i < pin - 5 || i > pin + 3) x.remove(); });
+    for (const x of [out, ...out.querySelectorAll('*')]) {
+      for (const a of [...x.attributes]) if (/^(aria-(?!current|pressed|selected|expanded)|data-|title|role|name)/.test(a.name) || (a.name === 'id' && !x.closest('svg'))) x.removeAttribute(a.name);
+      if (x.matches('button, a, input, [tabindex]')) x.setAttribute('tabindex', '-1');
+    }
+    for (let up = el.parentElement; up && up.id !== 'root' && up !== document.body; up = up.parentElement) {
+      const box = document.createElement(up.tagName);
+      box.className = up.className;
+      box.style.display = 'contents';
+      box.append(out);
+      out = box;
+    }
+    return out.outerHTML;
+  }, selector);
 };
 
-const s = await stage(app, { width: 1200, height: 740 });
+// Two copies of the app at once: one goes round the chats, one through everything else.
+const [s, t] = await Promise.all([0, 1].map(() => stage(app, { width: 1200, height: 740 })));
 try {
   const scenes = {};
-  for (const c of CREWS) {
+  /** Keeps what is on the screen as one frame of a story. */
+  const keep = async (page, id, name, { words, over = true } = {}) => {
+    await mark(page);
+    const got = await markup(page, words);
+    scenes[id] ??= { side: got.side, before: [...CREWS, GROUP].find((c) => c.id === id)?.before, frames: {} };
+    scenes[id].frames[name] = { ...(got.side === scenes[id].side ? {} : { side: got.side }), rest: fill(got.rest, over) };
+  };
+  const chats = async () => { for (const c of CREWS) {
     const words = c.answers?.map(([a]) => a);
-    const take = async (state) => {
+    const take = async (name, state, step = 0) => {
+      s.at.step = step;
       await s.crew(c.id, state);
       if (c.app && state === 'done') {
         await s.page.locator('.app-card').click();
@@ -131,38 +170,68 @@ try {
         await s.still();
         await s.page.locator('.app-card iframe').waitFor({ timeout: 4000 }).catch(() => {});
       }
-      await mark(s.page);
-      const got = await markup(s.page, words);
-      return { side: got.side, rest: withPage(got.rest, c.app?.page) };
+      if (c.browser) await (name === 'idle' || (state === 'working' && !step) ? s.unwatch() : s.watch());
+      await keep(s.page, c.id, name, { words, over: state !== 'working' });
     };
-    const done = await take('done');
-    scenes[c.id] = { side: done.side, done: done.rest, working: (await take('working')).rest, answers: [] };
-    for (let i = 0; i < (c.answers?.length || 0); i++) scenes[c.id].answers.push((await take(`answer${i}`)).rest);
-  }
-  await s.job();
-  await mark(s.page);
-  const job = await markup(s.page);
-  scenes.projects = { side: job.side, done: job.rest, answers: [] };
+    await take('done', 'done');
+    if (c.browser) await take('idle', 'done');
+    for (let i = 0; i < (c.steps?.length || 1); i++) await take(`working${i}`, 'working', i);
+    for (let i = 0; i < (c.answers?.length || 0); i++) await take(`answer${i}`, `answer${i}`);
+  } };
+  const pieces = {};
+  let picture;
+  const others = async () => {
+    for (const state of ['done', 'working']) { await t.group(state); await keep(t.page, GROUP.id, state); }
+    await t.job();
+    await keep(t.page, 'projects', 'done');
+    t.at.merged = true;
+    await t.job();
+    await keep(t.page, 'projects', 'merged');
+    t.at.merged = false;
+    await t.limits();
+    pieces.limits = await piece(t.page, '.ut-grid');
+    await t.ais('money');
+    pieces.ais = await piece(t.page, '.tm-menu');
+    await t.crew('movie');
+    await t.watch();
+    pieces.routines = await piece(t.page, '.rt-panel');
+    // With the panel as wide as the page shows it (window.css).
+    await t.page.addStyleTag({ content: '.app { --panel-w: 420px !important; }' });
+    await t.still();
+    picture = await t.page.screenshot({ type: 'jpeg', quality: 84 });
+    t.at.ask = true;
+    await t.crew('movie');
+    pieces.ask = await piece(t.page, '.reply:last-child');
+    t.at.ask = false;
+    await t.job({ note: true });
+    pieces.note = await piece(t.page, '.df-code');
+  };
+  await Promise.all([chats(), others()]);
 
   const first = CREWS[0].id;
   const sheetText = css() + '\n' + fs.readFileSync(path.join(site, 'scripts/app/window.css'), 'utf8');
   const files = {
-    'public/app/scenes.json': JSON.stringify(scenes),
+    'public/app/scenes.json': JSON.stringify(Object.fromEntries(Object.entries(scenes).sort(([a], [b]) => (a < b ? -1 : 1)))),
     'public/app/window.css': esbuild.transformSync(sheetText, { loader: 'css', minify: true }).code.trim(),
-    'src/lib/app-window.json': JSON.stringify({ crews: { side: scenes[first].side, rest: scenes[first].done }, projects: { side: job.side, rest: job.rest } }),
+    'src/lib/app-window.json': JSON.stringify({ first: scenes[first].side + scenes[first].frames.done.rest, ...pieces }),
   };
   const v = createHash('sha256').update(Object.values(files).join('')).digest('hex').slice(0, 10);
   const plain = (md) => md.replace(/^> \[!CHOOSE\] /gm, '').replace(/^> - .*$/gm, '').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
   files['src/lib/app-crew.ts'] = `// Made by \`make app-window\` (scripts/app/capture.mjs) from scripts/app/demo.mjs. Do not edit by hand.
 /** Changes with the window's files, so browsers can keep them for good. */
 export const APP_WINDOW_V = '${v}';
-/** The crew in the hero's window: \`says\` is its chat in words, for people who can't see the window. */
-export const APP_CREW = ${JSON.stringify(CREWS.map((c) => ({ id: c.id, name: c.name, cat: c.avatar, says: `You: ${c.ask} ${c.name}: ${plain(c.reply)}` })), null, 2)} as const;`;
+/** What each story in the window says, for people who can't see it. */
+export const APP_SAYS: Record<string, string> = ${JSON.stringify(Object.fromEntries([
+    ...CREWS.map((c) => [c.id, `You: ${c.ask} ${c.name}: ${plain(c.reply)}`]),
+    [GROUP.id, `You: ${GROUP.ask} ${GROUP.replies.map(([who, text]) => `${CREWS.find((c) => c.id === who).name}: ${plain(text)}`).join(' ')}`],
+    ['projects', `You: ${JOB.brief} Recipe app: ${JOB.reply}`],
+  ]), null, 2)};`;
   fs.mkdirSync(path.join(site, 'public/app'), { recursive: true });
+  fs.writeFileSync(path.join(site, 'src/app/window.jpg'), picture);
   for (const [f, text] of Object.entries(files)) {
     fs.writeFileSync(path.join(site, f), text + '\n');
     console.log(`${f}  ${(text.length / 1024).toFixed(0)} KB, ${(gzipSync(text).length / 1024).toFixed(1)} KB zipped`);
   }
 } finally {
-  await s.close();
+  await Promise.all([s.close(), t.close()]);
 }

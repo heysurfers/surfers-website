@@ -35,12 +35,21 @@ Run from the repo root, with `npm run <name>` or `make <name>`:
 
 ## The website
 
-One page that wears the app's own look: its ink, paper and font (Instrument Sans), light and dark with the system. The cats are the only colour.
+One page about one thing: the app. Its own window sits under the headline and plays five short stories (it uses your browser, makes you an app, ships your code, works as a team, comes with you on the phone), then you can click around in it. Below are three smaller pieces of the app, and the downloads. Day when the system is light, dusk when it is dark. Headlines are Fraunces, everything you read is Instrument Sans.
 
 - `website/src/app/`: the page (`page.tsx`), its styles, layout, icons and the share image (`opengraph-image.tsx`).
 - `website/src/lib/site.ts`: the name, description, address and links. An empty download link shows as "Coming soon"; put the link in and it becomes a button.
-- `website/src/components/`: the wordmark, the downloads, the cats (`cat.tsx`, with `use-eyes.ts` for the looking around and blinking), the app window (`window.tsx`) and a few lines of plain script (`page-script.tsx`) that put the visitor's own system first and, on a phone, share the link instead.
+- `website/src/components/`: the wordmark, the downloads, the cats (`cat.tsx`, with `use-eyes.ts` for the looking around and blinking), the app window and the pieces of it (`window.tsx`), and a few lines of plain script (`page-script.tsx`) that put the visitor's own system first and, on a phone, share the link instead.
 - `website/src/lib/ai-logos.ts`: the logos of the AIs you can connect, the same drawings the app uses (from Lobe Icons, MIT). They are the companies' trademarks, shown only to say which AI you can bring.
+
+### What moves
+
+- `src/lib/stories.ts`: the five stories: what their tabs say, and about how long each plays.
+- `src/lib/film.ts`: plays them. It puts the app's own screens in order, moves a camera over them and brings a pointer to what gets clicked. A story stops the moment somebody picks another one or clicks in the window.
+- `scripts/app/window.css`: how the parts of a screen come in, by what the window is doing (`data-play`).
+- The rest is CSS at the end of `globals.css`; `rise` parts come up as they are reached (`motion.tsx`).
+
+The pause button holds the stories. With reduced motion the finished screens are simply there, and without script the first one is, so give anything new a finished resting state.
 
 ### The app window
 
@@ -55,10 +64,11 @@ make app-window MAC=<Surfers repo>
 make cats MAC=<Surfers repo>         # the cats, the logo and the icons
 ```
 
-- `website/scripts/app/demo.mjs`: the crew, chats, jobs and code it shows. All made up; keep it that way.
+- `website/scripts/app/demo.mjs`: the crew, chats, jobs and code it shows; `cinema.html` and `price-watch.html` are the website and the App in it. All made up; keep it that way.
+- `website/scripts/app/capture.mjs`: which screens are copied, as frames of a story or as pieces further down the page.
 - `website/scripts/app/window.css`: what the page adds, like one pane in a narrow window.
-- `website/scripts/app/phone.mjs` and `SiteShotsTests.swift`: the same crew in the iPhone app, for the pictures in `website/public/iphone/`.
-- Don't edit `src/lib/app-window.json`, `src/lib/app-crew.ts`, `src/lib/cat-art.ts`, `src/lib/logo.ts` or `public/app/` by hand.
+- `website/scripts/app/phone.mjs` and `SiteShotsTests.swift`: the same crew in the iPhone app, for the pictures in `website/public/iphone/` (`chat` before the answer is tapped, `answered` after).
+- Don't edit `src/lib/app-window.json`, `src/lib/app-crew.ts`, `src/lib/cat-art.ts`, `src/lib/logo.ts`, `src/app/window.jpg` or `public/app/` by hand.
 
 ### Deploying
 
@@ -66,6 +76,6 @@ The canonical link and share cards use `NEXT_PUBLIC_SITE_URL` if set, else Verce
 
 ## Contributing
 
-`website/src/app/fonts/InstrumentSans-SemiBold.ttf` is Instrument Sans (SIL Open Font License), used only to draw the share card.
+`website/src/app/fonts/Fraunces-Headline` is Fraunces (SIL Open Font License) at one setting (`opsz 144, wght 600, SOFT 100, WONK 1`) from Google Fonts: the `.woff2` for the headlines, the `.ttf` to draw the share card.
 
 Please don't commit secrets or `.env` files; they're ignored by `.gitignore`.

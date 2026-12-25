@@ -6,11 +6,38 @@ export const NOW = new Date(2027, 1, 16, 9, 41).getTime();
 const MIN = 60_000;
 const DAY = 86_400_000;
 
-/** The crew you chat with. `states` is what the chat holds in each state the page can show. */
+/** The made-up cinema's address. */
+export const SITE = 'lighthousecinema.example';
+
+/** The crew you chat with: what you ask, what it does about it, what it says, and what your answers get you. */
 export const CREWS = [
   {
-    id: 'trip', name: 'Lisbon trip', avatar: 'orange-tabby', line: 'Three flights under $900', ago: 2,
-    ask: 'Find flights to Lisbon in March, under $900 return. One stop is fine.',
+    id: 'movie', name: 'Movie night', avatar: 'siamese', line: 'Row G is in the basket', before: 'The Long Swell opens on Friday', ago: 2, ai: ['grok', 'grok-4.6'],
+    ask: 'Two seats together for Saturday’s IMAX, somewhere in the middle.',
+    steps: ['Opening lighthousecinema.example', 'Picking two seats in the middle'],
+    browser: 'cinema',
+    reply: `Row G, seats 8 and 9, Saturday at **7:30 pm**. They’re in the basket and I stopped at the payment page.
+
+> [!CHOOSE] Take them?
+> - Open it in Chrome
+> - Try the 9:45 instead`,
+    answers: [
+      ['Open it in Chrome', 'It’s in front of you now. The last click is yours.'],
+      ['Try the 9:45 instead', 'On it. I’ll swap them if row F still has two in the middle.'],
+    ],
+  },
+  {
+    id: 'shop', name: 'Shopping list', avatar: 'maine-coon', line: 'The desk lamp dropped to $39', before: 'Oat milk and rice are on the list', ago: 14, ai: ['codex', 'gpt-6.2-sol'],
+    steps: ['Building Price watch'],
+    ask: 'Watch these for me: the oak desk lamp, the trail shoes in 42 and the coffee grinder. Tell me when one drops.',
+    reply: 'I made you a **Price watch** App and I check it every morning. Good timing: the lamp just went from $59 to **$39**, its lowest since October.',
+    app: { title: 'Price watch', icon: '🏷️', page: 'price-watch' },
+  },
+  {
+    id: 'trip', name: 'Lisbon trip', avatar: 'orange-tabby', line: 'Three flights under $900', before: 'Your passport is good until 2031', ago: 48, ai: ['claude', 'claude-opus-5-5'],
+    ask: 'Find flights to Lisbon in March. One stop is fine.',
+    steps: ['Checking what you can spend', 'Comparing flights'],
+    asks: ['money', 'What can we spend on flights to Lisbon in March?', 'Up to $900 return. That keeps March on budget.'],
     reply: `Three flights under $900, cheapest first:
 
 1. **$742** · Tue 9 March, one stop in Madrid
@@ -28,29 +55,7 @@ export const CREWS = [
     ],
   },
   {
-    id: 'shop', name: 'Shopping list', avatar: 'maine-coon', line: 'The desk lamp dropped to $39', ago: 14,
-    ask: 'Watch these for me: the oak desk lamp, the trail shoes in 42 and the coffee grinder. Tell me when one drops.',
-    reply: 'I made you a **Price watch** App and I check it every morning. Good timing: the lamp just went from $59 to **$39**, its lowest since October.',
-    app: { title: 'Price watch', icon: '🏷️', page: 'price-watch' },
-  },
-  {
-    id: 'movie', name: 'Movie night', avatar: 'siamese', line: 'Row G is free on Saturday', ago: 48,
-    ask: 'Two seats together for Saturday’s IMAX, somewhere in the middle.',
-    reply: `Two sessions still have good seats side by side:
-
-1. **7:30 pm**, row G, seats 12 and 13
-2. **9:45 pm**, row F, seats 10 and 11
-
-> [!CHOOSE] Which one?
-> - 7:30 pm, row G
-> - 9:45 pm, row F`,
-    answers: [
-      ['7:30 pm, row G', 'Row G is in your basket. I stopped at the payment page, so the last click is yours.'],
-      ['9:45 pm, row F', 'Row F is in your basket. I stopped at the payment page, so the last click is yours.'],
-    ],
-  },
-  {
-    id: 'money', name: 'Money', avatar: 'british-shorthair', line: 'Food is $96 up on last month', ago: 130,
+    id: 'money', name: 'Money', avatar: 'british-shorthair', line: 'Food is $96 up on last month', before: 'Rent went out on the 1st', ago: 130, ai: ['antigravity', 'gemini-4-neon'],
     ask: 'How much did I spend on food this month?',
     reply: `**$412** so far, $96 more than this time last month.
 
@@ -65,7 +70,7 @@ Most of the jump is weekday delivery: 11 orders, up from 4. Groceries barely mov
     ],
   },
   {
-    id: 'home', name: 'Home admin', avatar: 'abyssinian', line: 'Car insurance renews on 14 March', ago: 1500,
+    id: 'home', name: 'Home admin', avatar: 'abyssinian', line: 'Car insurance renews on 14 March', before: 'The boiler was serviced in January', ago: 1500,
     ask: 'When does the car insurance renew? See if there’s a better deal.',
     reply: `It renews on **14 March** at $1,284 a year. Two quotes for the same cover are cheaper: **$1,092** and **$1,140**.
 
@@ -78,6 +83,37 @@ Most of the jump is weekday delivery: 11 orders, up from 4. Groceries barely mov
     ],
   },
 ];
+
+/** A chat with three of them in it, planning together. */
+export const GROUP = {
+  id: 'move', name: 'House move', before: 'The new place is ready on 28 March', ago: 25, members: ['home', 'money', 'shop'],
+  ask: 'We move on 28 March. Plan it together and keep it under $1,500.',
+  replies: [
+    ['home', 'Three movers quoted. **$640** on a weekday, $820 on the Saturday.'],
+    ['money', 'Weekday it is. That leaves $860 for boxes, cleaning and the van.'],
+    ['shop', 'Boxes, tape and blankets come to **$74**. They arrive on 21 March.'],
+    ['money', 'All in: **$1,214**. You’re $286 under.'],
+  ],
+};
+
+/** How much of each plan is used. Grok's program reports no limits, so the app says that. */
+export const PLANS = {
+  claude: { session: { pct: 38, resetsAt: NOW + 2.6 * 3_600_000 }, week: { pct: 54, resetsAt: NOW + 3 * DAY }, checkedAt: NOW },
+  codex: { session: { pct: 22, resetsAt: NOW + 3.4 * 3_600_000 }, week: { pct: 61, resetsAt: NOW + 4 * DAY }, checkedAt: NOW },
+  antigravity: { models: [{ name: 'Argon', window: 'session', pct: 12, resetsAt: NOW + 4.1 * 3_600_000 }, { name: 'Claude & GPT', window: 'session', pct: 45, resetsAt: NOW + 4.1 * 3_600_000 }], checkedAt: NOW },
+};
+
+/** What runs by itself. */
+export const ROUTINES = [
+  ['movie', 'What’s new this week', { kind: 'weekly', daysOfWeek: [5], hour: 17, minute: 0 }],
+  ['movie', 'Check for early screenings', { kind: 'daily', hour: 8, minute: 0 }],
+];
+
+/** The live picture of the browser: a made-up cinema, 1100 x 690. */
+export const cinema = (html) => html.replace('<!--seats-->', Array.from({ length: 128 }, (_, n) => {
+  const r = n >> 4, c = n % 16, mine = r === 5 && (c === 7 || c === 8);
+  return `<i class="${mine ? `mine s${c - 6}` : (r * 7 + c * 5 + (r * c) % 6) % 4 === 0 && !(r === 5 && c > 5 && c < 10) ? 'gone' : ''}"></i>`;
+}).join(''));
 
 /** The projects, each a crew member with a code folder, and their jobs. */
 export const PROJECTS = [
@@ -106,6 +142,7 @@ export const JOB = {
   brief: 'Let people change the servings on a recipe and scale every ingredient to match.',
   checklist: ['Add a servings stepper', 'Scale each ingredient', 'Keep the choice per recipe', 'Test it at 1, 2 and 12 servings'],
   reply: 'Done. Every recipe has a servings stepper now, and the amounts follow it. Your choice is kept per recipe. All 42 tests pass.',
+  merged: 'Merged. It’s on main, and the branch is tidied up.',
   next: [
     { label: 'Merge #42', line: 'Checks passed', recommended: true },
     { label: 'Show me at 12 servings', line: 'Takes a screenshot' },
@@ -165,17 +202,25 @@ export function dress(s, ids, at) {
   const project = (id) => s.projects.find((p) => p.id === ids[id]);
   s.messages = [];
   s.tasks = [];
+  s.usage = PLANS;
   for (const c of CREWS) {
     const p = project(c.id);
     const state = at.crew === c.id ? at.state : 'done';
     p.lastActivity = NOW - c.ago * MIN;
-    p.lastLine = c.line;
+    p.lastLine = state === 'working' ? c.before : c.line;
     p.seenAt = NOW;
     p.leadBusy = state === 'working';
-    p.leadStep = '';
+    p.leadStep = p.leadBusy ? c.steps?.[at.step || 0] || '' : '';
+    [p.agent, p.model] = c.ai || ['claude', 'claude-sonnet-5-5'];
+    if (c.browser) p.computer = 'mac:browser';
     const say = (n, role, text, ago, more = {}) => s.messages.push({ id: `${c.id}-${n}`, projectId: p.id, role, text, at: NOW - ago * MIN, ...(role === 'user' ? { delivery: 'read' } : {}), ...more });
     say(1, 'user', c.ask, c.ago + 4);
-    if (state === 'working') continue;
+    const talk = c.asks && { id: `talk-${c.id}`, side: 'asker', fromId: p.id, fromName: c.name, toId: ids[c.asks[0]], toName: CREWS.find((x) => x.id === c.asks[0]).name, ask: c.asks[1] };
+    if (state === 'working') {
+      if (talk && at.step) say('t', 'talk', '', c.ago + 3, { talk: { ...talk, answer: c.asks[2], state: 'answered', doneAt: NOW - (c.ago + 3) * MIN + 6000 } });
+      continue;
+    }
+    if (talk) say('t', 'talk', '', c.ago + 3, { talk: { ...talk, answer: c.asks[2], state: 'answered', doneAt: NOW - (c.ago + 3) * MIN + 6000 } });
     say(2, 'assistant', c.reply, c.ago + 1);
     if (c.app) say(3, 'artifact', c.app.title, c.ago + 1, { artifact: { app: true, icon: c.app.icon }, attachments: [{ id: `app-${c.id}`, name: `${c.app.page}.html`, size: 4000, mime: 'text/html' }] });
     if (state.startsWith('answer')) {
@@ -184,15 +229,33 @@ export function dress(s, ids, at) {
       say(5, 'assistant', theirs, 0);
     }
   }
+  // The first time it uses a site it asks: a small job of Movie night's, waiting on you.
+  if (at.ask) {
+    const p = project('movie'), t = NOW - 2 * MIN;
+    s.tasks.push({
+      id: 'j-seats', projectId: p.id, title: 'Saturday tickets', brief: CREWS[0].ask, agent: p.agent, model: p.model, effort: p.effort, status: 'needs', busy: false, line: '', steps: [], branch: '', dir: '', folders: [], allowShell: false, worktrees: [], createdAt: t, updatedAt: t, seenAt: NOW,
+      question: { id: 'q-seats', kind: 'question', text: `Use ${SITE} in My browser? Movie night would use your sign-in there, for: Saturday tickets`, options: [`Allow ${SITE}`, 'Just this task', 'No'] },
+    });
+    s.messages = s.messages.filter((m) => m.projectId !== p.id || m.id === 'movie-1');
+    s.messages.push({ id: 'movie-ask', projectId: p.id, cardTaskId: 'j-seats', role: 'card', text: '', at: t });
+  }
+  const g = ids.group;
+  s.groups = [{ id: g, name: GROUP.name, members: GROUP.members.map((m) => ids[m]), createdAt: NOW - 9 * DAY, lastActivity: NOW - GROUP.ago * MIN, lastLine: 'All in: $1,214. You’re $286 under.', seenAt: NOW }];
+  s.threads = [{ id: 'plan', groupId: g, title: 'Plan the move', createdAt: NOW - (GROUP.ago + 8) * MIN, lastActivity: NOW - GROUP.ago * MIN, lastLine: '', seenAt: NOW, steps: 4, stepLimit: 10, summarized: !(at.crew === g && at.state === 'working') }];
+  const post = (n, role, text, ago, more) => s.messages.push({ id: `move-${n}`, projectId: g, groupId: g, threadId: 'plan', role, text, at: NOW - ago * MIN, ...more });
+  post(0, 'user', GROUP.ask, GROUP.ago + 8);
+  GROUP.replies.forEach(([who, text], i) => post(i + 1, 'assistant', text, GROUP.ago + 6 - i * 2, { botId: ids[who] }));
+  s.routines = ROUTINES.map(([who, name, schedule], i) => ({ id: `routine-${i}`, projectId: ids[who], name, prompt: name, schedule, enabled: true, notify: 'changes', missedPolicy: 'run', nextRunAt: NOW + (i + 1) * DAY, runs: [], createdAt: NOW - 9 * DAY, updatedAt: NOW - 9 * DAY }));
   for (const pr of PROJECTS) {
     const p = project(pr.id);
+    [p.agent, p.model] = ['codex', 'gpt-6.2-sol'];
     p.lastActivity = NOW - 3 * MIN;
     p.lastLine = '';
     p.seenAt = NOW;
     for (const [id, title, status, ago] of pr.jobs) {
       const t = NOW - ago * MIN;
       s.tasks.push({
-        id, projectId: p.id, title, brief: id === JOB.id ? JOB.brief : title, model: p.model, effort: p.effort, status, busy: status === 'working', line: '', steps: [],
+        id, projectId: p.id, title, brief: id === JOB.id ? JOB.brief : title, agent: p.agent, model: p.model, effort: p.effort, status, busy: status === 'working', line: '', steps: [],
         branch: `feature/${title.toLowerCase().replaceAll(' ', '-')}`, dir: '', folders: p.folders.map((f) => f.path), allowShell: false,
         worktrees: status === 'ready' ? [{ folderPath: p.folders[0].path, folderName: pr.repo, path: '', branch: 'feature/' + id.slice(2), baseBranch: 'main', baseCommit: '', merged: false, changed: JOB.files.map((f) => f.path) }] : [],
         createdAt: t - DAY / 24, updatedAt: t, seenAt: NOW, ...(status === 'ready' ? { readyAt: t, hasChanges: true } : {}),
@@ -207,5 +270,12 @@ export function dress(s, ids, at) {
     { id: 'job-2', projectId: job.projectId, taskId: job.id, role: 'run', text: '', at: NOW - 21 * MIN, run: { live: false, startedAt: NOW - 21 * MIN, endedAt: NOW - 5 * MIN, phases: [{ title: 'Finding where amounts are drawn', state: 'done', steps: ['Read Ingredients.tsx', 'Read store.ts'] }, { title: 'Adding the stepper', state: 'done', steps: ['Edit Ingredients.tsx', 'Edit store.ts'] }, { title: 'Running the tests', state: 'done', steps: ['npm test'] }] } },
     { id: 'job-3', projectId: job.projectId, taskId: job.id, role: 'assistant', text: JOB.reply, at: NOW - 4 * MIN },
   );
-  s.prs = [{ id: 'pr-42', projectId: job.projectId, taskId: job.id, folderName: 'recipe-app', host: 'github', ...JOB.pr, title: job.title, state: 'open', checks: 'pass', headSha: 'a1b2c3d', base: 'main', mergeable: 'clean', updatedAt: NOW - 3 * MIN }];
+  if (at.merged) {
+    job.nextSteps = [];
+    s.messages.push(
+      { id: 'job-4', projectId: job.projectId, taskId: job.id, role: 'user', text: JOB.next[0].label, at: NOW - MIN, delivery: 'read' },
+      { id: 'job-5', projectId: job.projectId, taskId: job.id, role: 'assistant', text: JOB.merged, at: NOW },
+    );
+  }
+  s.prs = [{ id: 'pr-42', projectId: job.projectId, taskId: job.id, folderName: 'recipe-app', host: 'github', ...JOB.pr, title: job.title, state: at.merged ? 'merged' : 'open', checks: 'pass', headSha: 'a1b2c3d', base: 'main', mergeable: 'clean', updatedAt: NOW - 3 * MIN }];
 }
