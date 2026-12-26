@@ -1,10 +1,11 @@
 /* Surfers. The app's own window is the page: everything around it stays quiet. Day when the system is light, dusk when
    it is dark. The window and the pieces further down are the app's own markup in shadow roots (components/window.tsx). */
 :root{
-  --bg:#FBF5E8;--win:#FFFFFF;--side:#EFEFEC;--edge:#D9D2C3;--line:#E8DEC9;--quiet:#FFFFFF;
-  --ink:#141518;--ink2:#4B4F57;--ink3:#666A73;--on-ink:#FFFFFF;
-  --sky:#A9DCEA;--mid:#DDEDE6;--haze:#FFE7C6;
-  --shadow:0 1px 2px rgba(20,21,24,.05),0 30px 70px -28px rgba(20,50,60,.42);
+  --bg:#FFF5E6;--win:#FFFFFF;--side:#EFEFEC;--edge:#E0CDB4;--line:#F0DFC6;--quiet:#FFFBF4;--accent:#D4501E;
+  --ink:#1B1411;--ink2:#57453B;--ink3:#786257;--on-ink:#FFFFFF;
+  --sky:#F7A968;--mid:#FBC38B;--low:#FDDCAE;--haze:#FFEBC9;--bar:rgba(255,251,244,.74);
+  --art-sky:url(/art/sky-day-1200.webp);
+  --shadow:0 1px 2px rgba(60,30,15,.06),0 30px 70px -28px rgba(110,45,15,.45);
   --font-sans:var(--font-instrument),system-ui,sans-serif;
   --font-head:var(--font-fraunces),Georgia,serif;
   --gap:clamp(96px,10.5vw,152px);
@@ -12,10 +13,11 @@
 }
 @media (prefers-color-scheme:dark){
   :root{
-    --bg:#1A1B2E;--win:#141416;--side:#0B0B0D;--edge:#3D3F5C;--line:#2F3150;--quiet:#675C90;
-    --ink:#F7F3EC;--ink2:#CBC8D8;--ink3:#A5A3BA;--on-ink:#1A1B2E;
-    --sky:#23244A;--mid:#4C3E68;--haze:#8A5468;
-    --shadow:0 30px 70px -24px rgba(4,4,18,.75);
+    --bg:#1C1315;--win:#141416;--side:#0B0B0D;--edge:#5A3D38;--line:#3A2826;--quiet:#7C4030;--accent:#F39A55;
+    --ink:#FBF1E6;--ink2:#E0C8B8;--ink3:#B59A8B;--on-ink:#1C1315;
+    --sky:#2A1620;--mid:#5C2A30;--low:#9B4830;--haze:#C0683F;--bar:rgba(34,18,20,.76);
+    --art-sky:url(/art/sky-dusk-1200.webp);
+    --shadow:0 30px 70px -24px rgba(16,4,4,.75);
   }
 }
 *{box-sizing:border-box}
@@ -30,7 +32,24 @@ button{font:inherit;color:inherit}
 .skip{position:fixed;left:16px;top:-80px;z-index:20;background:var(--ink);color:var(--on-ink);padding:10px 18px;border-radius:999px}
 .skip:focus{top:14px}
 .wrap{width:100%;max-width:1344px;margin-inline:auto;padding-inline:32px}
-.page{background:linear-gradient(var(--sky),var(--mid) 42%,var(--haze) 78%,var(--bg)) 0 0/100% clamp(820px,112svh,1180px) no-repeat}
+.page{position:relative;isolation:isolate}
+
+/* ---------- the painting ----------
+   The sky hangs from the top with the surfer in front of its sun, the sea lies under the first screen and ends in the
+   page's own sand; behind them is the sky's plain colour, so the first screen can be any height. --W is how wide the
+   painting is, --w the surfer. The sun is 83% along the sky and 13.5% of its width down (SUN in scripts/art/scenes.js);
+   the cat is 42% along its own picture and just above the middle of it. */
+.hero{--W:max(100vw,1360px);--w:clamp(270px,21vw,350px);--up:min(0px,(1900px - 100vw)*.13)}
+.scene{position:absolute;inset:-68px 0 0;overflow:clip;pointer-events:none}
+.scene::before{content:'';position:absolute;z-index:-3;inset:0;background:linear-gradient(var(--sky),var(--mid) calc(max(100vw,1360px)*.195),var(--low) calc(max(100vw,1360px)*.347),var(--haze) calc(max(100vw,1360px)*.433),var(--haze) calc(100% - var(--W)*.2),var(--bg) 0)}
+.art,.art img{display:block}
+.art img{width:100%;height:auto}
+.above{position:absolute;z-index:-2;top:calc(var(--up) - 68px);right:0;width:var(--W)}
+.sky{-webkit-mask:linear-gradient(#000 78%,transparent);mask:linear-gradient(#000 78%,transparent)}
+.surfer svg,.crew svg{display:block;width:100%;height:auto;overflow:visible}
+.surfer{position:absolute;z-index:-1;width:var(--w);right:calc(var(--W)*.17 - var(--w)*.58);top:calc(var(--W)*.135 - var(--w)*.3 + var(--up) - 68px)}
+.sea{position:absolute;z-index:-1;bottom:0;left:50%;width:var(--W);transform:translateX(-50%)}
+.crew{width:min(480px,80%);margin:calc(var(--gap)*.7) auto 0}
 
 h1{font:600 clamp(42px,6.5vw,92px)/1 var(--font-head);letter-spacing:-.04em}
 .w{display:inline-block;overflow:clip;padding:.08em .06em .16em;margin:-.08em -.06em -.16em}
@@ -38,7 +57,7 @@ h1{font:600 clamp(42px,6.5vw,92px)/1 var(--font-head);letter-spacing:-.04em}
 h2{font:600 clamp(34px,4.2vw,56px)/1.06 var(--font-head);letter-spacing:-.035em;text-wrap:balance}
 h3{font:600 23px/1.2 var(--font-head);letter-spacing:-.02em}
 .lede{font-size:19px;line-height:1.45;color:var(--ink2);text-wrap:pretty;max-width:33em}
-.fine{font-size:14.5px;color:var(--ink2)}
+.fine{font-size:14.5px}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:48px;padding:0 22px;border:0;border-radius:999px;background:var(--ink);color:var(--on-ink);font-size:16px;font-weight:600;white-space:nowrap;cursor:pointer;transition:background .15s,color .15s}
 .btn:hover{background:color-mix(in srgb,var(--ink) 84%,var(--bg))}
@@ -54,9 +73,10 @@ h3{font:600 23px/1.2 var(--font-head);letter-spacing:-.02em}
 .brand .word{height:30px;width:auto;margin-top:5px}
 
 /* ---------- the first screen ---------- */
-.hero{padding-top:clamp(14px,3.2vh,38px)}
-.say{display:flex;align-items:flex-start;justify-content:space-between;gap:20px 48px;margin-top:clamp(12px,1.8vh,20px)}
-.say .fine{margin-top:8px;text-align:right}
+.hero{position:relative;overflow-x:clip;padding-top:clamp(14px,3.2vh,38px);padding-bottom:calc(max(100vw,1360px)*.15)}
+.say{margin-top:clamp(12px,1.8vh,20px)}
+.get-it{display:flex;flex-wrap:wrap;align-items:center;gap:9px 20px;margin-top:clamp(14px,2.2vh,22px)}
+.fine{color:var(--ink)}
 .downloads{display:flex;flex-wrap:wrap;gap:10px}
 .downloads .windows{background:var(--quiet);color:var(--ink)}
 .downloads .btn:not(:first-child):hover{background:color-mix(in srgb,var(--quiet) 60%,transparent)}
@@ -67,12 +87,12 @@ h3{font:600 23px/1.2 var(--font-head);letter-spacing:-.02em}
 [data-os=phone] .downloads .send{display:inline-flex}
 
 .live{margin-top:clamp(16px,3vh,32px)}
-.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:0 4px 5px;border-radius:18px;background:var(--bar)}
 .tabs button{position:relative;display:flex;align-items:center;gap:10px;height:52px;padding:0 14px 0 10px;border:0;border-radius:16px 16px 0 0;background:none;color:var(--ink2);font-weight:600;font-size:16px;white-space:nowrap;text-align:left;cursor:pointer;transition:color .2s}
 .tabs button:hover,.tabs button[aria-pressed=true]{color:var(--ink)}
 .tabs button:focus-visible{outline-offset:-3px;border-radius:16px}
 .tabs button::before,.tabs button::after{content:'';position:absolute;left:12px;right:12px;bottom:0;height:3px;border-radius:3px;background:color-mix(in srgb,var(--ink) 15%,transparent)}
-.tabs button::after{background:var(--ink);transform:scaleX(0);transform-origin:0 50%}
+.tabs button::after{background:var(--accent);transform:scaleX(0);transform-origin:0 50%}
 .tabs button[aria-pressed=true]::after{transform:none}
 .faces{display:flex;flex:none}
 .cat{display:block;width:34px;height:34px;overflow:visible}
@@ -83,8 +103,8 @@ h3{font:600 23px/1.2 var(--font-head);letter-spacing:-.02em}
 
 /* The window: the Mac's frame, and a camera (.cam) that moves over it. The app never gets narrower inside than its three
    panes need (.fit): where there is less room it is drawn smaller, and on a phone it shows one pane. */
-.set{position:relative;margin-top:16px}
-.win{position:relative;z-index:1;height:clamp(500px,100svh - 372px,780px);border-radius:14px;overflow:hidden;background:var(--win);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 10%,transparent),var(--shadow);isolation:isolate;container-type:size;transform-origin:0 50%}
+.set{position:relative;margin-top:10px}
+.win{position:relative;z-index:1;height:clamp(516px,100svh - 392px,740px);border-radius:14px;overflow:hidden;background:var(--win);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 10%,transparent),var(--shadow);isolation:isolate;container-type:size;transform-origin:0 50%}
 .cam,.fit,.win-app{position:absolute;inset:0}
 .cam{transform-origin:0 0}
 .fit{background:linear-gradient(90deg,var(--side) 302px,var(--win) 0)}
@@ -112,8 +132,8 @@ h3{font:600 23px/1.2 var(--font-head);letter-spacing:-.02em}
 .phone i{position:absolute;left:50%;top:74.4%;width:44px;height:44px;margin:-22px;border-radius:50%;background:rgba(120,130,150,.5);opacity:0;transform:scale(1.7)}
 .phone[data-on=tap] i{opacity:1;transform:none}
 
-.cap{display:flex;align-items:center;gap:16px;min-height:36px;margin-top:18px;color:var(--ink2);font-size:16px}
-.cap p{flex:1;text-wrap:pretty}
+.cap{display:flex;align-items:center;gap:14px;width:fit-content;max-width:100%;margin:18px auto 0;padding:5px 5px 5px 20px;border-radius:24px;background:var(--bg);color:var(--ink2);font-size:16px}
+.cap p{text-wrap:pretty}
 .hold{flex:none;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:color-mix(in srgb,var(--ink) 9%,transparent);display:grid;place-items:center;cursor:pointer}
 .hold:hover{background:color-mix(in srgb,var(--ink) 16%,transparent)}
 .hold:focus-visible{border-radius:50%}
@@ -134,8 +154,11 @@ section+section{margin-top:var(--gap)}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 24px;margin-top:40px}
 .cards h3{margin:22px 4px 6px}
 .cards p{margin:0 4px;color:var(--ink2);text-wrap:pretty}
-.shot{height:264px;border-radius:20px;overflow:hidden;padding:0 24px;display:grid;align-items:center;background:var(--win);box-shadow:var(--shadow)}
-.shot.code{padding:0}
+.shot{height:290px;border-radius:22px;overflow:hidden;padding:0 20px;display:grid;align-items:center;background:var(--art-sky) 100% 62%/300% auto}
+.cards li:nth-child(2) .shot{background-position:62% 70%}
+.cards li:nth-child(3) .shot{background-position:0 88%}
+.slip{padding:16px 18px;border-radius:16px;background:var(--win);box-shadow:0 18px 40px -20px rgba(20,40,70,.5);overflow:hidden}
+.slip.code{padding:8px 0}
 .more-link{display:inline-block;margin-top:14px;font-weight:600;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px;text-decoration-color:var(--edge)}
 .more-link:hover{text-decoration-color:currentColor}
 
@@ -150,15 +173,23 @@ footer nav{display:flex;gap:24px;margin-left:auto}
 footer small{font-size:15px}
 
 .lost{min-height:100svh;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:24px}
-.lost h1{margin-top:24px}
+.lost .surfer{--w:300px;position:static;width:300px;margin-left:-12px}
 
 @media (max-width:1180px){
   .desk{grid-template-columns:minmax(0,1fr) 300px}
 }
+/* No room beside the headline: the surfer comes down next to the buttons, and its sun with it. */
+@media (max-width:1100px){
+  .hero{--w:210px;--r:0px}
+  .sky{-webkit-mask:linear-gradient(transparent,#000 14%,#000 78%,transparent);mask:linear-gradient(transparent,#000 14%,#000 78%,transparent)}
+  .say{position:relative}
+  .surfer{right:var(--r);top:auto;bottom:-14px}
+  .above{top:auto;right:calc(var(--r) + var(--w)*.58 - var(--W)*.17);bottom:calc(var(--w)*.354 - 14px - var(--W)*.2983)}
+  .lede{max-width:26em}
+  .get-it{padding-right:220px}
+}
 @media (max-width:1040px){
-  .say{flex-direction:column}
-  .say .fine{text-align:left}
-  .tabs{display:flex;overflow-x:auto;scrollbar-width:none;margin-inline:-32px;padding-inline:32px}
+  .tabs{display:flex;overflow-x:auto;scrollbar-width:none;margin-inline:-32px;padding-inline:28px;border-radius:0}
   .tabs button{flex:none}
   .win{height:clamp(480px,64vw,640px)}
   .desk{grid-template-columns:minmax(0,1fr)}
@@ -168,11 +199,15 @@ footer small{font-size:15px}
 @media (max-width:760px){
   .wrap{padding-inline:20px}
   .nav{height:60px}
+  .hero{--W:800px;--w:148px;--r:-12px}
+  .scene{top:-60px}
+  .hero{padding-bottom:190px}
+  .get-it{padding-right:120px}
   .nav nav{display:none}
   .nav .btn{margin-left:auto}
   .head{grid-template-columns:minmax(0,1fr);margin-bottom:28px}
   .lede,.head p{font-size:17.5px}
-  .tabs{margin-inline:-20px;padding-inline:20px;gap:0}
+  .tabs{margin-inline:-20px;padding-inline:16px;gap:0;border-radius:0}
   .tabs button{height:48px;font-size:15px;gap:8px}
   .cat{width:30px;height:30px}
   .win{height:clamp(520px,82svh,660px)}
@@ -182,14 +217,13 @@ footer small{font-size:15px}
   .cap{align-items:flex-start;font-size:15.5px}
   .desk{padding:12px;border-radius:20px}
   .pop{display:none}
-  .shot{padding:0 16px}
   .get>ul>li{grid-template-columns:1fr auto}
   .get span{grid-column:1/-1;grid-row:2}
   footer.wrap{flex-wrap:wrap;gap:16px 24px}
 }
 /* The app's own window never gets this narrow: its name needs the room. */
-@media (max-width:360px){.lights{display:none}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}.hold{display:none}}
+@media (max-width:360px){.lights{display:none}.hero{--w:124px}.get-it{padding-right:90px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.hold{display:none}.cap{padding:8px 20px}}
 
 /* ---------- what moves ---------- */
 @media (prefers-reduced-motion:no-preference){
@@ -204,6 +238,11 @@ footer small{font-size:15px}
   .phone{transition:transform .8s cubic-bezier(.2,.9,.2,1),opacity .35s,visibility .8s}
   .phone .answered{transition:opacity .3s}
   .phone i{transition:opacity .2s,transform .28s}
+  @keyframes float{from{transform:translateY(5px) rotate(1.2deg)}to{transform:translateY(-6px) rotate(-1.4deg)}}
+  @keyframes sway{from{transform:rotate(-5deg)}to{transform:rotate(7deg)}}
+  .surfer svg{transform-origin:50% 90%;animation:float 3.4s ease-in-out infinite alternate}
+  .surfer .tail{transform-origin:138px 200px;animation:sway 2.3s ease-in-out infinite alternate}
+  .page:has([data-held]) :is(.surfer svg,.surfer .tail){animation-play-state:paused}
   .btn{transition:background .15s,color .15s,transform .2s cubic-bezier(.3,1.5,.5,1)}
   .btn:active{transform:scale(.97)}
   .rise{transition:opacity .7s,transform .9s cubic-bezier(.2,.8,.2,1)}

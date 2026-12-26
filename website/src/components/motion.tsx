@@ -1,10 +1,12 @@
 'use client';
 
 import { useEffect } from 'react';
+import { startEyes } from './eyes';
 
-/** Parts marked `rise` that are still further down the page come up as they are reached. Without this script, or with reduced motion, everything is simply in its place. */
+/** The cats look around, and parts marked `rise` that are still further down the page come up as they are reached. Without this script, or with reduced motion, everything is simply in its place. */
 export function startMotion(page: HTMLElement): () => void {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
+  const rest = startEyes(page);
   const rise = new IntersectionObserver((all) => all.forEach((e) => {
     if (!e.isIntersecting) return;
     e.target.classList.remove('wait');
@@ -15,7 +17,7 @@ export function startMotion(page: HTMLElement): () => void {
     el.classList.add('wait');
     rise.observe(el);
   });
-  return () => rise.disconnect();
+  return () => { rest(); rise.disconnect(); };
 }
 
 export function Motion() {

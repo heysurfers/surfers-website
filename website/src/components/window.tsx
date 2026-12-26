@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Reac
 import { APP_SAYS, APP_WINDOW_V } from '@/lib/app-crew';
 import { Film, open, quiet, toEnd, wasCut, type Scenes } from '@/lib/film';
 import { STORIES } from '@/lib/stories';
-import { useEyes } from './use-eyes';
 
 type Piece = 'limits' | 'ais' | 'ask' | 'routines' | 'note';
 
@@ -92,7 +91,6 @@ export function Show({ faces }: { faces: ReactNode[] }) {
   const [ready, setReady] = useState(false);
   /** What is read out: only ever something you picked, so the tour doesn't talk over a screen reader. */
   const [said, setSaid] = useState('');
-  useEyes(tabs);
 
   const play = useCallback(async (id: string) => {
     now.current = id;

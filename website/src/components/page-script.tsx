@@ -1,6 +1,6 @@
 /**
  * The page's few lines of plain script. The first runs before anything is drawn: it marks which system the visitor is
- * on, so the right download comes first. The second makes "Send the link to my computer" share the page's address, or
+ * on, so the right download comes first. The second makes "Send to my computer" share the page's address, or
  * copy it where there is no share sheet. Without script the page shows both downloads.
  */
 const FIRST = `(function(n,h){

@@ -132,7 +132,7 @@ const piece = async (page, selector) => {
     let out = el.cloneNode(true);
     // Of a file with a note in it, the lines around the note.
     const lines = [...out.children], pin = lines.findIndex((x) => x.querySelector('.df-pin') || x.matches('.df-pin'));
-    if (pin >= 0) lines.forEach((x, i) => { if (i < pin - 5 || i > pin + 3) x.remove(); });
+    if (pin >= 0) lines.forEach((x, i) => { if (i < pin - 3 || i > pin + 2) x.remove(); });
     for (const x of [out, ...out.querySelectorAll('*')]) {
       for (const a of [...x.attributes]) if (/^(aria-(?!current|pressed|selected|expanded)|data-|title|role|name)/.test(a.name) || (a.name === 'id' && !x.closest('svg'))) x.removeAttribute(a.name);
       if (x.matches('button, a, input, [tabindex]')) x.setAttribute('tabindex', '-1');

@@ -19,7 +19,7 @@
 /* One piece of the app on its own, in the page's flow (Bit in components/window.tsx). */
 :host(.piece) { position: relative; inset: auto; }
 .bit { visibility: visible; --crew-g: 44px; }
-.bit .menu.tm-menu { position: static; width: auto; max-width: none; max-height: none; animation: none; box-shadow: none; }
+.bit .menu.tm-menu { position: static; width: auto; max-width: none; max-height: none; animation: none !important; box-shadow: none; }
 .bit .tm, .bit .tm * { animation: none; }
 .bit .reply { margin: 0 0 0 var(--crew-g); max-width: none; animation: none; }
 .bit .df-code { padding: 0; }

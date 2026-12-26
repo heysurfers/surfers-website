@@ -16,7 +16,7 @@ export function Downloads() {
         Download for Windows
       </a>
       {/* Shown on phones and tablets only: the installers are no use there. */}
-      <button type="button" className="btn send" data-send>Send the link to my computer</button>
+      <button type="button" className="btn send" data-send>Send to my computer</button>
     </div>
   );
 }
