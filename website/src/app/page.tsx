@@ -1,19 +1,20 @@
-import { Fragment, type CSSProperties } from 'react';
-import { Art } from '@/components/art';
+import type { CSSProperties } from 'react';
 import { Brand } from '@/components/brand';
-import { Cat, CatClip } from '@/components/cat';
+import { CatClip } from '@/components/cat';
 import { Downloads } from '@/components/download';
 import { Motion } from '@/components/motion';
-import { Crew, Surfer } from '@/components/surfers';
-import { Bit, Show } from '@/components/window';
-import { AI_LOGOS, type AiId } from '@/lib/ai-logos';
+import { COMPANY, LEDGE, Pose } from '@/components/surfers';
+import { Logo } from '@/components/who';
+import { Bit, Hero, Stage } from '@/components/window';
+import type { AiId } from '@/lib/ai-logos';
+import { APP_SAYS } from '@/lib/app-crew';
 import { downloads, links } from '@/lib/site';
 import { STORIES } from '@/lib/stories';
+import { lie, sit } from '@/lib/surfers';
 
-const AIS: [AiId, string][] = [['claude', 'Claude'], ['chatgpt', 'ChatGPT'], ['grok', 'Grok'], ['antigravity', 'Antigravity']];
-
-/** A headline whose words come up one after another. */
-const Words = ({ children }: { children: string[] }) => children.map((w, i) => <Fragment key={w}>{i ? ' ' : ''}<span className="w"><span style={{ '--i': i } as CSSProperties}>{w}</span></span></Fragment>);
+const AIS: [AiId, string][] = [['claude', 'Claude'], ['chatgpt', 'ChatGPT'], ['grok', 'Grok'], ['antigravity', 'Antigravity'], ['opencode', 'OpenCode'], ['openrouter', 'OpenRouter'], ['api', 'Your own API']];
+/** The end of the page: who sits where on the sun, in hundredths of the page's width. */
+const LAST: [string, number, number, number][] = [[lie('calico'), -34, 7.9, -13], [sit('abyssinian'), -20, 2.7, -7], [sit('siamese'), -6.5, .3, -2], [lie('grey', true), 7, .3, 3], [sit('orange', true), 20.5, 2.8, 8], [lie('coon', true), 34, 7.9, 13]];
 
 export default function Home() {
   return (
@@ -32,34 +33,39 @@ export default function Home() {
 
       <main id="main">
         <section className="hero">
-          <div className="scene" aria-hidden="true">
-            <Art name="sea" sizes="(max-width: 760px) 600px, max(100vw, 1360px)" />
-          </div>
           <div className="wrap">
-            <h1><Words>{['Work.', 'Personal.', 'All in one.']}</Words></h1>
-            <div className="say">
-              <p className="lede">Surfers is an app with a crew of AI teammates in it. They use your browser, your files and your code, and come back with the job done.</p>
-              <div className="get-it">
-                <Downloads />
-                <p className="fine">Free and open source, in beta.</p>
-              </div>
-              <div className="above" aria-hidden="true"><Art name="sky" sizes="(max-width: 760px) 600px, max(100vw, 1360px)" first /></div>
-              <Surfer />
+            <h1><span>Your crew of AI agents. </span><span>Work. Personal. All in one.</span></h1>
+            <Downloads />
+            <p className="fine">Free and open source, in beta.</p>
+            <Hero cats={LEDGE} />
+          </div>
+        </section>
+
+        <section className="story" data-at="0" aria-label="What the crew can do">
+          <div className="wrap">
+            <div className="chapters">
+              {STORIES.map((s, i) => (
+                <article key={s.id} className="chapter" data-on={i ? undefined : ''}>
+                  <div className="words">
+                    <h2>{s.claim}</h2>
+                    <p>{s.line}</p>
+                    <p className="sr-only">{APP_SAYS[s.id]}</p>
+                  </div>
+                </article>
+              ))}
             </div>
-            <Show faces={STORIES.map((s) => <Fragment key={s.id}>{s.cats.map((c) => <Cat key={c} id={c} />)}</Fragment>)} />
+            <div className="stay"><Stage company={COMPANY} /></div>
           </div>
         </section>
 
         <section className="wrap plans">
           <div className="head rise">
             <h2>Every AI you pay for, in one place.</h2>
-            <div>
-              <p>Use the plans you already have, give each crew member its own AI, and watch your limits in one place.</p>
-              <ul className="ais" aria-label="The AIs Surfers runs on">
-                {AIS.map(([id, name]) => <li key={id}><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fillRule="evenodd" d={AI_LOGOS[id]} /></svg>{name}</li>)}
-              </ul>
-            </div>
+            <p>Use the plans you already have, give each crew member its own AI, and see how much is left. No plan? OpenCode has free models that need no account.</p>
           </div>
+          <ul className="ais rise" aria-label="The AIs Surfers runs on">
+            {AIS.map(([id, name]) => <li key={id}><Logo id={id} />{name}</li>)}
+          </ul>
           <div className="desk rise">
             <Bit what="limits" />
             <div className="pop"><Bit what="ais" /></div>
@@ -76,6 +82,11 @@ export default function Home() {
               <p>When it needs a site it hasn’t used before, it stops and asks you.</p>
             </li>
             <li className="rise">
+              <div className="shot"><div className="slip talk"><Bit what="emoji" /><Bit what="beside" /></div></div>
+              <h3>It listens while it works</h3>
+              <p>Say one more thing, or line up what comes next. The work goes on.</p>
+            </li>
+            <li className="rise">
               <div className="shot"><div className="slip"><Bit what="routines" /></div></div>
               <h3>It keeps the hours you set</h3>
               <p>Every morning, every Friday, whenever. You hear from it when something changed.</p>
@@ -88,7 +99,7 @@ export default function Home() {
           </ul>
         </section>
 
-        <section className="wrap get" id="download">
+        <section className="wrap take" id="download">
           <div className="head rise">
             <h2>It all stays on your computer.</h2>
             <div>
@@ -96,7 +107,7 @@ export default function Home() {
               <a className="more-link" href={links.source}>The code is open, so you can check</a>
             </div>
           </div>
-          <ul className="rise">
+          <ul className="get rise">
             <li>
               <b>Mac</b>
               <span>Apple chips and Intel, notarized by Apple.</span>
@@ -116,7 +127,6 @@ export default function Home() {
         </section>
       </main>
 
-      <Crew />
       <footer className="wrap">
         <Brand />
         <nav aria-label="Footer">
@@ -125,6 +135,9 @@ export default function Home() {
         </nav>
         <small>© 2026 Surfers</small>
       </footer>
+      <div className="close" aria-hidden="true">
+        {LAST.map(([svg, x, y, r]) => <span key={x} style={{ '--x': x, '--y': y, '--r': `${r}deg` } as CSSProperties}><Pose svg={svg} /></span>)}
+      </div>
 
       <Motion />
     </div>

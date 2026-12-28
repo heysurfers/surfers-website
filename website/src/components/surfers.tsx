@@ -1,6 +1,8 @@
-import { CAT_ART, CAT_CLIP } from '@/lib/cat-art';
-import { crewSvg, surferSvg } from '@/lib/surfers';
+import { lie, pair, sit } from '@/lib/surfers';
 
-/** The mascot and the crew (lib/surfers.ts). Company, not content: nothing on the page needs them to be understood. */
-export const Surfer = () => <div className="surfer" aria-hidden="true" dangerouslySetInnerHTML={{ __html: surferSvg(CAT_ART, CAT_CLIP) }} />;
-export const Crew = () => <div className="crew" aria-hidden="true" dangerouslySetInnerHTML={{ __html: crewSvg(CAT_ART, CAT_CLIP) }} />;
+/** One of the cats (lib/surfers.ts). Company, not content: nothing on the page needs them to be understood. */
+export const Pose = ({ svg, className = '' }: { svg: string; className?: string }) => <span className={`pose ${className}`.trim()} aria-hidden="true" dangerouslySetInnerHTML={{ __html: svg }} />;
+
+/** On the first window, in the order of CAST (lib/stories.ts); then beside each chapter; then at the end of the page. */
+export const LEDGE = [sit('silver'), lie('coon'), sit('orange'), lie('grey', true), sit('siamese', true)].map((svg, i) => <Pose key={i} svg={svg} />);
+export const COMPANY = [sit('siamese'), lie('coon'), sit('silver', true), pair('abyssinian', 'grey'), sit('orange')].map((svg, i) => <Pose key={i} svg={svg} />);

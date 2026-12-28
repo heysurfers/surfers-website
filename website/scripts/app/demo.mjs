@@ -57,6 +57,7 @@ export const CREWS = [
   {
     id: 'money', name: 'Money', avatar: 'british-shorthair', line: 'Food is $96 up on last month', before: 'Rent went out on the 1st', ago: 130, ai: ['antigravity', 'gemini-4-neon'],
     ask: 'How much did I spend on food this month?',
+    app: { title: 'Food this month', icon: '🍜', page: 'spending', first: true },
     reply: `**$412** so far, $96 more than this time last month.
 
 Most of the jump is weekday delivery: 11 orders, up from 4. Groceries barely moved.
@@ -84,6 +85,15 @@ Most of the jump is weekday delivery: 11 orders, up from 4. Groceries barely mov
   },
 ];
 
+/** Lisbon trip on another day (at.plan): the week, on a map. */
+export const PLAN = {
+  ask: 'Plan our week in Lisbon. We like food, trams and the sea.',
+  steps: ['Drawing the map'],
+  reply: 'Your week is on the map: one part of town a day, and dinner by the water. It’s an **App**, so it changes when your plans do.',
+  app: { title: 'Lisbon', icon: '🗺️', page: 'lisbon' },
+  asks: undefined, answers: undefined,
+};
+
 /** A chat with three of them in it, planning together. */
 export const GROUP = {
   id: 'move', name: 'House move', before: 'The new place is ready on 28 March', ago: 25, members: ['home', 'money', 'shop'],
@@ -110,10 +120,28 @@ export const ROUTINES = [
 ];
 
 /** The live picture of the browser: a made-up cinema, 1100 x 690. */
-export const cinema = (html) => html.replace('<!--seats-->', Array.from({ length: 128 }, (_, n) => {
-  const r = n >> 4, c = n % 16, mine = r === 5 && (c === 7 || c === 8);
-  return `<i class="${mine ? `mine s${c - 6}` : (r * 7 + c * 5 + (r * c) % 6) % 4 === 0 && !(r === 5 && c > 5 && c < 10) ? 'gone' : ''}"></i>`;
+export const cinema = (html) => html.replace('<!--seats-->', Array.from({ length: 96 }, (_, n) => {
+  const r = n >> 4, c = n % 16, mine = r === 4 && (c === 7 || c === 8);
+  return `<i class="${mine ? `mine s${c - 6}` : (r * 7 + c * 5 + (r * c) % 6) % 4 === 0 && !(r === 4 && c > 5 && c < 10) ? 'gone' : ''}"></i>`;
 }).join(''));
+
+/** Recipe app's own chat: you say what you want, it splits it into tasks, and the Work column shows them (at.hub, 0 to 5). */
+export const HUB = {
+  ask: 'Let people change the servings on a recipe, and import one from a photo.',
+  step: 'Splitting it into tasks',
+  reply: 'That’s two tasks, so they run side by side, each in its own copy of the repo.',
+  ready: '**Scale recipes** is ready. Every amount follows the servings now, and all 42 tests pass.',
+  merged: 'Merged. **Import from a photo** still reads handwriting badly, so it’s trying again.',
+  now: { 'j-offline': 'Keeping ticked items for a day', 'j-scale': 'Adding the stepper', 'j-photo': 'Reading a photo of a recipe card' },
+};
+
+/** What you say to Lisbon trip while it is still busy, and what it says back (at.state 'beside'). */
+export const BESIDE = {
+  job: 'Comparing 214 flights',
+  note: 'Nothing before 8 am, please.',
+  emoji: '👍',
+  later: 'Then find a hotel',
+};
 
 /** The projects, each a crew member with a code folder, and their jobs. */
 export const PROJECTS = [
@@ -203,7 +231,8 @@ export function dress(s, ids, at) {
   s.messages = [];
   s.tasks = [];
   s.usage = PLANS;
-  for (const c of CREWS) {
+  for (const one of CREWS) {
+    const c = at.plan && one.id === 'trip' ? { ...one, ...PLAN } : one;
     const p = project(c.id);
     const state = at.crew === c.id ? at.state : 'done';
     p.lastActivity = NOW - c.ago * MIN;
@@ -216,13 +245,21 @@ export function dress(s, ids, at) {
     const say = (n, role, text, ago, more = {}) => s.messages.push({ id: `${c.id}-${n}`, projectId: p.id, role, text, at: NOW - ago * MIN, ...(role === 'user' ? { delivery: 'read' } : {}), ...more });
     say(1, 'user', c.ask, c.ago + 4);
     const talk = c.asks && { id: `talk-${c.id}`, side: 'asker', fromId: p.id, fromName: c.name, toId: ids[c.asks[0]], toName: CREWS.find((x) => x.id === c.asks[0]).name, ask: c.asks[1] };
+    if (state === 'beside') {
+      say(6, 'user', BESIDE.note, 1);
+      say(7, 'assistant', BESIDE.emoji, 1, { react: { to: `${c.id}-6` } });
+      s.jobs = [{ id: 'job-flights', projectId: p.id, taskId: '', label: BESIDE.job, command: '', cwd: '', status: 'running', startedAt: NOW - 48_000, lastOutputAt: NOW, tail: '' }];
+      continue;
+    }
     if (state === 'working') {
       if (talk && at.step) say('t', 'talk', '', c.ago + 3, { talk: { ...talk, answer: c.asks[2], state: 'answered', doneAt: NOW - (c.ago + 3) * MIN + 6000 } });
       continue;
     }
     if (talk) say('t', 'talk', '', c.ago + 3, { talk: { ...talk, answer: c.asks[2], state: 'answered', doneAt: NOW - (c.ago + 3) * MIN + 6000 } });
+    const made = () => c.app && say(3, 'artifact', c.app.title, c.ago + (c.app.first ? 2 : 1), { artifact: { app: true, icon: c.app.icon }, attachments: [{ id: `app-${c.id}`, name: `${c.app.page}.html`, size: 4000, mime: 'text/html' }] });
+    if (c.app?.first) made();
     say(2, 'assistant', c.reply, c.ago + 1);
-    if (c.app) say(3, 'artifact', c.app.title, c.ago + 1, { artifact: { app: true, icon: c.app.icon }, attachments: [{ id: `app-${c.id}`, name: `${c.app.page}.html`, size: 4000, mime: 'text/html' }] });
+    if (!c.app?.first) made();
     if (state.startsWith('answer')) {
       const [mine, theirs] = c.answers[Number(state.slice(6))];
       say(4, 'user', mine, 1);
@@ -252,19 +289,33 @@ export function dress(s, ids, at) {
     p.lastActivity = NOW - 3 * MIN;
     p.lastLine = '';
     p.seenAt = NOW;
-    for (const [id, title, status, ago] of pr.jobs) {
+    const hub = pr === PROJECTS[0] ? at.hub ?? 4 : 9;
+    if (hub < 9) {
+      p.leadBusy = hub === 1;
+      p.leadStep = p.leadBusy ? HUB.step : '';
+      const say = (n, role, text, ago) => s.messages.push({ id: `hub-${n}`, projectId: p.id, role, text, at: NOW - ago * MIN, ...(role === 'user' ? { delivery: 'read' } : {}) });
+      say(1, 'user', HUB.ask, 26);
+      if (hub > 1) say(2, 'assistant', HUB.reply, 25);
+      if (hub > 3) say(3, 'assistant', HUB.ready, 3);
+      if (hub > 4) say(4, 'assistant', HUB.merged, 0);
+    }
+    for (const [id, title, was, ago] of pr.jobs) {
       const t = NOW - ago * MIN;
+      if (hub < 2 && (id === 'j-scale' || id === 'j-photo')) continue;
+      const status = id === 'j-offline' ? (hub < 3 ? 'needs' : 'working') : id === JOB.id ? (hub < 4 ? 'working' : hub === 5 ? 'done' : 'ready') : was;
       s.tasks.push({
-        id, projectId: p.id, title, brief: id === JOB.id ? JOB.brief : title, agent: p.agent, model: p.model, effort: p.effort, status, busy: status === 'working', line: '', steps: [],
+        id, projectId: p.id, title, brief: id === JOB.id ? JOB.brief : title, agent: p.agent, model: p.model, effort: p.effort, status, busy: status === 'working', line: (status === 'working' && HUB.now[id]) || '', steps: [],
         branch: `feature/${title.toLowerCase().replaceAll(' ', '-')}`, dir: '', folders: p.folders.map((f) => f.path), allowShell: false,
         worktrees: status === 'ready' ? [{ folderPath: p.folders[0].path, folderName: pr.repo, path: '', branch: 'feature/' + id.slice(2), baseBranch: 'main', baseCommit: '', merged: false, changed: JOB.files.map((f) => f.path) }] : [],
         createdAt: t - DAY / 24, updatedAt: t, seenAt: NOW, ...(status === 'ready' ? { readyAt: t, hasChanges: true } : {}),
         ...(status === 'needs' ? { question: { id: `q-${id}`, kind: 'question', text: 'Keep ticked items for a day, or clear them right away?', options: ['Keep for a day', 'Clear them'] } } : {}),
-        ...(id === JOB.id ? { checklist: JOB.checklist.map((text) => ({ text, done: true })), nextSteps: JOB.next, summary: JOB.reply } : {}),
+        ...(id === JOB.id && status !== 'working' ? { checklist: JOB.checklist.map((text) => ({ text, done: true })), nextSteps: JOB.next, summary: JOB.reply } : {}),
       });
     }
   }
   const job = s.tasks.find((t) => t.id === JOB.id);
+  s.prs = [];
+  if (!job || job.status === 'working') return;
   s.messages.push(
     { id: 'job-1', projectId: job.projectId, taskId: job.id, role: 'user', text: JOB.brief, at: NOW - 22 * MIN, delivery: 'read' },
     { id: 'job-2', projectId: job.projectId, taskId: job.id, role: 'run', text: '', at: NOW - 21 * MIN, run: { live: false, startedAt: NOW - 21 * MIN, endedAt: NOW - 5 * MIN, phases: [{ title: 'Finding where amounts are drawn', state: 'done', steps: ['Read Ingredients.tsx', 'Read store.ts'] }, { title: 'Adding the stepper', state: 'done', steps: ['Edit Ingredients.tsx', 'Edit store.ts'] }, { title: 'Running the tests', state: 'done', steps: ['npm test'] }] } },
@@ -277,5 +328,5 @@ export function dress(s, ids, at) {
       { id: 'job-5', projectId: job.projectId, taskId: job.id, role: 'assistant', text: JOB.merged, at: NOW },
     );
   }
-  s.prs = [{ id: 'pr-42', projectId: job.projectId, taskId: job.id, folderName: 'recipe-app', host: 'github', ...JOB.pr, title: job.title, state: at.merged ? 'merged' : 'open', checks: 'pass', headSha: 'a1b2c3d', base: 'main', mergeable: 'clean', updatedAt: NOW - 3 * MIN }];
+  s.prs = [{ id: 'pr-42', projectId: job.projectId, taskId: job.id, folderName: 'recipe-app', host: 'github', ...JOB.pr, title: job.title, state: at.merged || at.hub === 5 ? 'merged' : 'open', checks: 'pass', headSha: 'a1b2c3d', base: 'main', mergeable: 'clean', updatedAt: NOW - 3 * MIN }];
 }

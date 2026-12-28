@@ -3,7 +3,7 @@ export const site = {
   name: 'Surfers',
   title: 'Surfers: work, personal, all in one',
   description:
-    'A crew of AI teammates that works on your own computer. Chat about everyday things, hand over your code, and come back to it done. Free and open source, for Mac and Windows.',
+    'Your crew of AI agents, on your own computer. Each has its own job and its own AI, and they use your browser, your files and your code to get it done. Free and open source, for Mac and Windows.',
   /**
    * Public address, used for the canonical link and absolute links in share cards. NEXT_PUBLIC_SITE_URL wins, then
    * Vercel's production address, then the product's own domain (the one the Mac app's install command uses).

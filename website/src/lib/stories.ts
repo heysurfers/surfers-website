@@ -1,12 +1,20 @@
-import type { CatId } from './cat-art';
+/** The crew sitting on the first window, left to right. The ids are chats in the window. */
+export const CAST = [
+  { id: 'hub', name: 'Recipe app' },
+  { id: 'shop', name: 'Shopping list' },
+  { id: 'plan', name: 'Lisbon trip' },
+  { id: 'money', name: 'Money' },
+  { id: 'movie', name: 'Movie night' },
+];
 
-/** One thing the window in the hero shows: which chat it is, what it proves, and about how long it plays (seconds). */
-export interface Story { id: string; name: string; cats: CatId[]; claim: string; line: string; secs: number }
+/** The chats the first window goes round by itself: some life, some work. */
+export const TOUR = ['plan', 'hub', 'money'];
 
-export const STORIES: Story[] = [
-  { id: 'movie', name: 'Movie night', cats: ['siamese'], claim: 'Uses your browser', line: 'It works in a real Chrome window on your computer, and asks before each new site.', secs: 15.1 },
-  { id: 'shop', name: 'Shopping list', cats: ['maine-coon'], claim: 'Makes you apps', line: 'Need to see something at a glance? It builds a small app, keeps it here and keeps it up to date.', secs: 12.1 },
-  { id: 'projects', name: 'Recipe app', cats: ['silver-tabby'], claim: 'Ships your code', line: 'Every job gets its own copy of your repo. You read the change, then merge it from the chat.', secs: 11.8 },
-  { id: 'move', name: 'House move', cats: ['abyssinian', 'british-shorthair', 'maine-coon'], claim: 'Works as a team', line: 'Put a few of them in a group, and they sort it out between them.', secs: 12.8 },
-  { id: 'trip', name: 'Lisbon trip', cats: ['orange-tabby'], claim: 'Comes with you', line: 'Start on your computer, answer from your iPhone. The iPhone app is coming soon.', secs: 16.2 },
+/** The chapters: which chat the window beside them plays, and what it proves. */
+export const STORIES: { id: string; claim: string; line: string }[] = [
+  { id: 'movie', claim: 'Uses your browser', line: 'It works in a real Chrome window on your computer, and you can watch it or take over. It asks before each new site.' },
+  { id: 'shop', claim: 'Makes you apps', line: 'Need to see something at a glance? It builds a small app, keeps it in the chat and keeps it up to date.' },
+  { id: 'code', claim: 'Ships your code', line: 'Every task gets its own copy of your repo. Read the change next to the chat, then merge it.' },
+  { id: 'move', claim: 'Works as a team', line: 'Put a few of them in a group, and they sort it out between them.' },
+  { id: 'trip', claim: 'Comes with you', line: 'Start on your computer, answer from your iPhone. The iPhone app is coming soon.' },
 ];

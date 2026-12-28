@@ -3,25 +3,19 @@
 <style>
 :root{color-scheme:light}
 *{box-sizing:border-box}
-body{margin:0;background:#17131c;color:#f6f1ea;font:15px/1.4 'Instrument Sans',system-ui,sans-serif;padding:0}
-header{display:flex;align-items:center;gap:22px;padding:16px 28px;border-bottom:1px solid #322a3a;font-weight:600}
-header b{font-size:18px;letter-spacing:-.01em}
-header span{color:#a89fb0;font-weight:500}
-main{display:grid;grid-template-columns:200px 1fr;gap:34px;padding:26px 28px}
-.film{border-radius:14px;height:250px;background:linear-gradient(170deg,#ff9d5c,#e5533d 45%,#5a2140);display:flex;align-items:flex-end;padding:16px;font-size:23px;font-weight:700;line-height:1.05;letter-spacing:-.02em}
-h1{font-size:25px;margin:0 0 3px;letter-spacing:-.02em}
-p{margin:0;color:#a89fb0}
-.times{display:flex;gap:9px;margin:15px 0 17px}
-.times i{font-style:normal;font-weight:600;border:1px solid #453a50;border-radius:10px;padding:7px 14px}
+body{margin:0;background:#17131c;color:#f6f1ea;font:600 40px/1.2 'Instrument Sans',system-ui,sans-serif;padding:0 44px;height:690px;position:relative}
+header{height:92px;display:flex;align-items:center;justify-content:space-between;font-size:34px;color:#b9afc2}
+h1{font-size:66px;line-height:70px;margin:0;letter-spacing:-.03em}
+.times{display:flex;gap:16px;margin:18px 0 26px;height:68px}
+.times i{width:206px;display:grid;place-items:center;font-style:normal;border:3px solid #453a50;border-radius:20px}
 .times i.on{background:#f6f1ea;color:#17131c;border-color:#f6f1ea}
-.screen{height:5px;border-radius:9px;background:#6d5f7a;margin:0 12% 13px}
-.seats{display:grid;grid-template-columns:repeat(16,1fr);gap:6px}
-.seats i{aspect-ratio:1;border-radius:6px 6px 4px 4px;background:#4a3f56}
+.seats{display:grid;grid-template-columns:repeat(16,1fr);gap:8px}
+.seats i{height:44px;border-radius:10px 10px 6px 6px;background:#4a3f56}
 .seats i.gone{background:#2a2331}
 .seats i.mine{background:#ff8a4c}
-footer{display:flex;align-items:center;justify-content:space-between;margin-top:18px;font-weight:600}
-footer b{background:#ff8a4c;color:#17131c;border-radius:10px;padding:9px 18px}
-.hand{position:absolute;left:0;top:0;width:26px;fill:#fff;stroke:#17131c;stroke-width:1.6;transform:translate(870px,622px)}
+footer{display:flex;align-items:center;justify-content:space-between;margin-top:22px}
+footer b{background:#ff8a4c;color:#17131c;border-radius:20px;height:70px;width:226px;display:grid;place-items:center}
+.hand{position:absolute;left:0;top:0;width:44px;fill:#fff;stroke:#17131c;stroke-width:1.6;transform:translate(940px,640px)}
 @media (prefers-reduced-motion:no-preference){
 .hand{animation:hand 5.2s .5s cubic-bezier(.45,.05,.2,1) both}
 .times i{animation:early 5.2s .5s both}
@@ -34,7 +28,7 @@ footer b{animation:press 5.2s .5s both}
 }
 .hand,.seats i,.sum,.times i,footer b{animation-play-state:var(--run,running)!important}
 .over *{animation:none!important}
-@keyframes hand{0%{transform:translate(1010px,560px)}16%,22%{transform:translate(380px,126px)}24%{transform:translate(380px,130px)}40%,46%{transform:translate(622px,441px)}48%{transform:translate(622px,445px)}58%,62%{transform:translate(673px,441px)}64%{transform:translate(673px,445px)}84%,90%{transform:translate(1010px,622px)}93%{transform:translate(1010px,627px)}100%{transform:translate(1010px,622px)}}
+@keyframes hand{0%{transform:translate(1000px,560px)}16%,22%{transform:translate(372px,214px)}24%{transform:translate(372px,220px)}40%,46%{transform:translate(520px,506px)}48%{transform:translate(520px,512px)}58%,62%{transform:translate(584px,506px)}64%{transform:translate(584px,512px)}84%,90%{transform:translate(940px,632px)}93%{transform:translate(940px,638px)}100%{transform:translate(940px,632px)}}
 @keyframes early{0%,23%{background:#f6f1ea;color:#17131c;border-color:#f6f1ea}24%,100%{background:transparent;color:#f6f1ea;border-color:#453a50}}
 @keyframes late{0%,23%{background:transparent;color:#f6f1ea;border-color:#453a50}24%,100%{background:#f6f1ea;color:#17131c;border-color:#f6f1ea}}
 @keyframes seat1{0%,47%{background:#4a3f56;transform:none}51%{transform:scale(1.18)}48%,100%{background:#ff8a4c}}
@@ -42,15 +36,9 @@ footer b{animation:press 5.2s .5s both}
 @keyframes sum{0%,64%{opacity:0}67%,100%{opacity:1}}
 @keyframes press{0%,66%{opacity:.35}69%,91%{opacity:1;transform:none}93%{transform:scale(.94)}96%,100%{transform:none}}
 </style>
-<header><b>Lighthouse Cinema</b><span>Now showing</span><span>Saturday</span></header>
-<main>
-<div class="film">The Long Swell</div>
-<div>
-<h1>The Long Swell</h1><p>IMAX, 2 h 14 min</p>
+<header><span>Lighthouse Cinema</span><span>Saturday, IMAX</span></header>
+<h1>The Long Swell</h1>
 <div class="times"><i>4:10 pm</i><i class="on">7:30 pm</i><i>9:45 pm</i></div>
-<div class="screen"></div>
 <div class="seats"><!--seats--></div>
 <footer><span class="sum">Row G, seats 8 and 9</span><b>Continue</b></footer>
-</div>
-</main>
 <svg class="hand" viewBox="0 0 20 28"><path d="M2 2V21L7 16.5 10.5 25 14 23.5 10.5 15.5H17Z"/></svg>

@@ -3,6 +3,7 @@
 import { spawn, execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
+import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -33,11 +34,12 @@ export async function stage(app, { width = 1240, height = 780, scale = 2, scheme
     git('-c', 'user.name=Demo', '-c', 'user.email=demo@example.com', 'commit', '-q', '-m', 'Start');
     return dir;
   };
-  const port = 8600 + Math.floor(Math.random() * 300);
+  // A port nothing else uses: several copies run side by side.
+  const port = await new Promise((r) => { const s = net.createServer().listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => r(port)); }); });
   const base = `http://127.0.0.1:${port}`;
   const env = { PATH: process.env.PATH, HOME: home, SURFERS_ENGINE: 'fake', SURFERS_DATA_DIR: path.join(root, 'data'), SURFERS_PORT: String(port), SURFERS_TOKEN: 'demo', SURFERS_FILE_SECRETS: '1' };
   const server = spawn(process.execPath, ['dist/server/main.js'], { cwd: app, env, stdio: ['pipe', 'pipe', 'inherit'] });
-  await new Promise((r) => server.stdout.on('data', (d) => String(d).includes('Open:') && r()));
+  await new Promise((r, no) => { server.stdout.on('data', (d) => String(d).includes('Open:') && r()); server.on('exit', (code) => no(new Error(`The app stopped before it was up (${code})`))); });
   const post = async (url, body) => {
     const r = await fetch(base + url, { method: 'POST', headers: { 'content-type': 'application/json', 'x-surfers-token': 'demo' }, body: JSON.stringify(body) });
     if (!r.ok) throw new Error(`${url}: ${await r.text()}`);
@@ -52,7 +54,7 @@ export async function stage(app, { width = 1240, height = 780, scale = 2, scheme
   const page = await context.newPage();
   page.setDefaultTimeout(8000);
   await page.clock.setFixedTime(NOW);
-  const at = { crew: CREWS[0].id, state: 'done', step: 0, merged: false, ask: false };
+  const at = { crew: CREWS[0].id, state: 'done', step: 0, merged: false, ask: false, plan: false, hub: undefined };
   await routeScene(page, (s) => dress(s, ids, at));
   const appPage = (name) => fs.readFileSync(path.join(HERE, name), 'utf8');
   await page.route('**/api/projects/*/files/**', (r) => r.fulfill({ contentType: 'text/html', body: appPage(new URL(r.request().url()).pathname.split('/').pop()) }));
@@ -79,27 +81,47 @@ export async function stage(app, { width = 1240, height = 780, scale = 2, scheme
   };
   await page.route(`**/api/tasks/${JOB.id}/**`, answer);
   await page.route('**/api/prs/**', answer);
+  const row = (name) => page.locator('.side .prow', { has: page.locator('.prow-name', { hasText: new RegExp(`^${name}$`) }) }).first();
   const still = async () => { await page.mouse.move(2, height - 2); await wait(500); };
   return {
-    page, at, still,
+    page, at, still, row, base,
     /** Shows one crew member's chat in one state: 'working', 'done' or 'answer0', 'answer1'… */
     async crew(id, state = 'done') {
       Object.assign(at, { crew: id, state });
       await page.goto(`${base}/?t=demo`);
-      await page.locator('.rail-btn[data-space="crews"]').click();
-      await page.locator('.prow', { hasText: CREWS.find((c) => c.id === id).name }).first().click();
+      await row(CREWS.find((c) => c.id === id).name).click();
       await still();
     },
     /** Opens the side panel beside a chat that uses the browser, on its live picture. */
-    async watch() {
-      if (!(await page.locator('.panel.open').count())) await page.locator('.head-pill').click();
-      const tab = page.locator('[data-computer-button]');
-      if (!(await page.locator('.cm-remote-img').count()) && await tab.count()) await tab.click();
+    async watch({ large = false } = {}) {
+      if (!(await page.locator('.cm-remote-img').count())) await page.locator('.main .pills button', { hasText: 'Computer' }).click();
       await page.locator('.cm-remote-img').waitFor();
+      if (large) await page.getByRole('button', { name: 'Open large' }).click();
       await still();
     },
-    async unwatch() {
-      if (await page.locator('.panel.open').count()) await page.locator('.head-pill').click();
+    /** Shows the project's own chat with its Work column beside it, at one point of the story (HUB in demo.mjs). */
+    async hub(n) {
+      Object.assign(at, { crew: '', state: 'done', hub: n });
+      await page.goto(`${base}/?t=demo`);
+      await row(PROJECTS[0].name).click();
+      await page.locator('.work').waitFor();
+      await still();
+      at.hub = undefined;
+    },
+    /** Opens what runs by itself, in a crew member's Details. */
+    async routines(id) {
+      await this.crew(id);
+      await page.locator('.head .head-pill').click();
+      await page.locator('[data-ps-more="routines"]').click();
+      await page.locator('.rt-panel').waitFor();
+      await still();
+    },
+    /** A crew member that is still busy, while you write it the next thing. */
+    async beside(id, later) {
+      await this.crew(id, 'beside');
+      await page.locator('.main .composer .rich').click();
+      await page.keyboard.type(later);
+      await page.locator('.send-later').waitFor();
       await still();
     },
     /** Shows how close each plan is to its limit: Settings, Usage. */
@@ -115,16 +137,14 @@ export async function stage(app, { width = 1240, height = 780, scale = 2, scheme
     async ais(id) {
       await this.crew(id);
       await page.locator('.model-chip').click();
-      await page.getByText('All AIs').click();
-      await page.locator('.tm-ais').waitFor();
+      await page.locator('.tm-frame').waitFor();
       await still();
     },
     /** Shows the group with its thread open: 'working' or 'done'. */
     async group(state = 'done') {
       Object.assign(at, { crew: GROUP.id, state });
       await page.goto(`${base}/?t=demo`);
-      await page.locator('.rail-btn[data-space="crews"]').click();
-      await page.getByRole('button', { name: new RegExp(`^${GROUP.name}`) }).first().click();
+      await row(GROUP.name).click();
       const thread = page.locator('.g-thread-body');
       await still();
       if (!(await thread.isVisible())) await page.locator('.g-replies').last().click();
@@ -135,11 +155,13 @@ export async function stage(app, { width = 1240, height = 780, scale = 2, scheme
     async job({ note = false } = {}) {
       Object.assign(at, { crew: CREWS[0].id, state: 'done' });
       await page.goto(`${base}/?t=demo`);
-      await page.locator('.rail-btn[data-space="projects"]').click();
-      await page.locator(`.srow.job[data-job="${JOB.id}"]`).click();
+      await row(PROJECTS[0].name).click();
+      const task = page.locator(`.wrow[data-task="${JOB.id}"]`);
+      if (!(await task.count())) await page.locator('.work-more.rest').click();
+      await task.locator('.wrow-t').click();
       await page.locator('.task-panel').waitFor();
-      await page.getByRole('button', { name: 'Changes', exact: true }).click();
-      if (at.merged) await page.locator('.prw-tab', { hasText: `#${JOB.pr.number}` }).click();
+      await page.locator('.task-panel').getByRole('button', { name: 'Changes', exact: true }).first().click();
+      await page.locator('.prw .df-line').first().waitFor();
       if (!note) return still();
       const line = page.locator('.df-line', { hasText: JOB.note.line }).first();
       await line.click();
@@ -149,6 +171,6 @@ export async function stage(app, { width = 1240, height = 780, scale = 2, scheme
     },
     /** The demo state as the app serves it, for the iPhone app's screens (phone.mjs). */
     state: () => page.evaluate(async () => (await fetch('/api/state', { headers: { 'x-surfers-token': 'demo' } })).json()),
-    async close() { await browser.close(); server.kill(); },
+    async close() { await browser.close(); server.kill('SIGKILL'); },
   };
 }

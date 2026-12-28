@@ -4,7 +4,10 @@ const REACH = 2.6;
 /** Keeps every cat on the page alive: their eyes follow the pointer, and each blinks now and then. */
 export function startEyes(page: HTMLElement): () => void {
   const cats = [...page.querySelectorAll<SVGGElement>('.eyes')].map((eyes) => ({ eyes, svg: eyes.ownerSVGElement!, seen: false, timer: 0 }));
-  const io = new IntersectionObserver((all) => all.forEach((e) => cats.forEach((c) => { if (c.svg === e.target) c.seen = e.isIntersecting; })));
+  const io = new IntersectionObserver((all) => all.forEach((e) => {
+    cats.forEach((c) => { if (c.svg === e.target) c.seen = e.isIntersecting; });
+    e.target.classList.toggle('away', !e.isIntersecting);
+  }));
   new Set(cats.map((c) => c.svg)).forEach((svg) => io.observe(svg));
 
   let frame = 0;

@@ -2,6 +2,7 @@
  * The logos of the AIs Surfers runs on, the same drawings the Mac app uses (app/src/ui/agent-logos.ts).
  * Paths are from Lobe Icons (@lobehub/icons-static-svg on npm, MIT; https://lobehub.com/icons), drawn from each brand's
  * logo. The logos are the companies' trademarks, shown only to say which AI you can connect.
+ * Your own API has no maker's logo: a plain server, drawn for the app.
  * One-colour marks, all drawn in the text colour.
  */
 export const AI_LOGOS = {
@@ -13,5 +14,11 @@ export const AI_LOGOS = {
     'M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815',
   antigravity:
     'M21.751 22.607c1.34 1.005 3.35.335 1.508-1.508C17.73 15.74 18.904 1 12.037 1 5.17 1 6.342 15.74.815 21.1c-2.01 2.009.167 2.511 1.507 1.506 5.192-3.517 4.857-9.714 9.715-9.714 4.857 0 4.522 6.197 9.714 9.715z',
+  opencode:
+    'M16 6H8v12h8V6zm4 16H4V2h16v20z',
+  openrouter:
+    'M18.654 3.87a5.087 5.087 0 110 10.174L23.7 19.09c.64.641.187 1.737-.72 1.737H8.48a8.479 8.479 0 010-16.958h10.175zM8.479 7.26a5.087 5.087 0 100 10.176 5.087 5.087 0 000-10.175z',
+  api:
+    'M4 2.5h16A2.5 2.5 0 0122.5 5v3.5A2.5 2.5 0 0120 11H4a2.5 2.5 0 01-2.5-2.5V5A2.5 2.5 0 014 2.5zm0 10.5h16a2.5 2.5 0 012.5 2.5V19a2.5 2.5 0 01-2.5 2.5H4A2.5 2.5 0 011.5 19v-3.5A2.5 2.5 0 014 13zM6.25 5.5a1.25 1.25 0 100 2.5 1.25 1.25 0 000-2.5zm0 10.5a1.25 1.25 0 100 2.5 1.25 1.25 0 000-2.5z',
 } as const;
 export type AiId = keyof typeof AI_LOGOS;
