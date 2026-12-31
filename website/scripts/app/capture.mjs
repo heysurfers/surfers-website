@@ -227,6 +227,7 @@ try {
   };
   const others = async (t) => {
     for (const state of ['done', 'working']) { await t.group(state); await keep(t.page, GROUP.id, state, { ask: state === 'done' && GROUP.ask }); }
+    pieces['made-move'] = await piece(t.page, '.g-thread-body');
     await t.job();
     await keep(t.page, 'code', 'done');
     t.at.merged = true;
