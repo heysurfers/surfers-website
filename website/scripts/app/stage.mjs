@@ -7,7 +7,7 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { CREWS, GROUP, NOW, PROJECT, cinema, dress } from './demo.mjs';
+import { CREWS, GROUP, JOB, NOW, PROJECT, cinema, dress } from './demo.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -67,7 +67,18 @@ export async function stage(app, { width = 1240, height = 780, scale = 2, scheme
   await page.route('**/api/computers/mac/frame**', (r) => r.fulfill({ json: { image, width: 1100, height: 690, mime: 'image/jpeg' } }));
   await page.route('**/api/computers', (r) => r.fulfill({ json: { docker: { state: 'missing' }, local: [], mac: { id: 'mac', name: 'My browser', image: 'chromium', location: 'mac', browser: 'Google Chrome', browserId: 'com.google.Chrome', browsers: [{ id: 'com.google.Chrome', name: 'Google Chrome', tested: true }], signedIn: true, state: 'running', active: { queued: [] } } } }));
   await page.route('**/api/agents', async (r) => { const j = await (await r.fetch()).json(); for (const a of j.agents) a.ready = a.id !== 'gemini'; await r.fulfill({ json: j }); });
-  await page.route(/\/api\/(tasks\/j-|prs\/)/, (r) => r.fulfill({ json: {} }));
+  // What the ready task changed, and its checks.
+  const files = JOB.files.map(({ path, added, removed, status }) => ({ path, added, removed, status }));
+  const changes = { taskId: JOB.id, folderName: PROJECT.repo, branch: JOB.pr.branch, baseBranch: 'main', files, source: 'copy' };
+  const sum = (k) => files.reduce((n, f) => n + f[k], 0);
+  const checks = ['Tests', 'Types and lint'].map((name, i) => ({ id: `c${i}`, name, app: 'GitHub Actions', state: 'pass', startedAt: NOW - 200_000, finishedAt: NOW - 120_000 }));
+  await page.route(/\/api\/(tasks\/j-|prs\/)/, (r) => {
+    const u = new URL(r.request().url()), is = (end) => u.pathname.endsWith(end);
+    return r.fulfill({ json: is('/file') ? { diff: JOB.files.find((f) => f.path === u.searchParams.get('path'))?.diff || '' }
+      : is('/changes') ? (u.pathname.includes('/prs/') ? changes : { taskId: JOB.id, repos: [changes] })
+      : is('/details') ? { prId: 'pr-42', body: JOB.brief, createdAt: NOW - 240_000, additions: sum('added'), deletions: sum('removed'), changedFiles: files.length, commits: 2, checks, reviews: [], comments: [], at: NOW }
+      : is('/checks') ? { checks } : {} });
+  });
   const row = (name) => page.locator('.side .prow', { has: page.locator('.prow-name', { hasText: new RegExp(`^${name}$`) }) }).first();
   const still = async () => { await page.mouse.move(2, height - 2); await wait(500); };
   return {
@@ -92,6 +103,15 @@ export async function stage(app, { width = 1240, height = 780, scale = 2, scheme
       await page.goto(`${base}/?t=demo`);
       await row(PROJECT.name).click();
       await page.locator('.work').waitFor();
+      await still();
+    },
+    /** Opens the ready task from there, with its changes beside it. */
+    async job() {
+      await this.hub();
+      await page.locator(`.wrow[data-task="${JOB.id}"] .wrow-t`).click();
+      await page.locator('.task-panel').waitFor();
+      await page.locator('.task-panel').getByRole('button', { name: 'Changes', exact: true }).first().click();
+      await page.locator('.prw .df-line').first().waitFor();
       await still();
     },
     /** Shows how close each plan is to its limit: Settings, Usage. */

@@ -15,13 +15,13 @@ import { lie, sit } from '@/lib/surfers';
 /** Who takes each question on the landing, in the order of ASKS (lib/asks.ts). */
 const TAKERS = [sit('orange'), sit('siamese'), lie('grey')].map((svg, i) => <Pose key={i} svg={svg} />);
 
-/** What the crew can do, one thing per screen. The ids are pieces of the app (lib/app-window.json) and what they say. */
+/** What the crew can do, one thing per screen, and who did it. The ids are pieces of the app (lib/app-window.json) and what they say. */
 const DOES = [
-  { id: 'movie', claim: 'Uses your browser', line: 'Watch it work, or take over.', asked: true },
-  { id: 'shop', claim: 'Makes you apps', line: 'Small ones, kept up to date.', asked: true },
-  { id: 'hub', claim: 'Ships your code', line: 'Read the change, then merge it.', asked: true },
-  { id: 'move', claim: 'Works as a team', line: 'They sort it out between them.' },
-  { id: 'trip', claim: 'Comes with you', line: 'The iPhone app is coming soon.', phone: true },
+  { id: 'movie', cat: sit('siamese'), claim: 'Uses your browser', line: 'It works in a real browser window on your computer. Watch it, or take over. It asks before each new site.' },
+  { id: 'shop', cat: lie('coon'), claim: 'Makes you apps', line: 'Ask it to keep an eye on something, and it builds a small app for it and keeps it up to date.' },
+  { id: 'hub', cat: sit('silver'), claim: 'Ships your code', line: 'Every task gets its own copy of your repo. Read the change next to the chat, then merge it.' },
+  { id: 'move', cat: sit('abyssinian'), claim: 'Works as a team', line: 'Put a few of them in a group with one goal, and they sort it out between them.' },
+  { id: 'trip', cat: lie('orange'), claim: 'Comes with you', line: 'Start on your computer, answer from your iPhone. The iPhone app is coming soon.' },
 ];
 
 /** The iPhone app's own screen, two and three times as large as it is shown. */
@@ -59,7 +59,7 @@ export default async function Home() {
         </section>
 
         <section className="alone wrap" aria-label="What the crew can do">
-          {DOES.map(({ id, claim, line, asked, phone }) => (
+          {DOES.map(({ id, cat, claim, line }) => (
             <article key={id} className={id}>
               <div className="words rise">
                 <h2>{claim}</h2>
@@ -68,8 +68,12 @@ export default async function Home() {
               </div>
               <div className="thing rise">
                 <div className="pool"><Ride id={id} /></div>
-                {asked && <div className="said"><Bit what={`said-${id}`} /></div>}
-                {phone ? <Phone /> : <div className="made"><Bit what={`made-${id}`} /></div>}
+                <div className="said"><Bit what={`said-${id}`} /></div>
+                <div className="card">
+                  <span className="who"><Pose svg={cat} /></span>
+                  <div className="made"><Bit what={`made-${id}`} /></div>
+                </div>
+                {id === 'trip' && <Phone />}
               </div>
             </article>
           ))}

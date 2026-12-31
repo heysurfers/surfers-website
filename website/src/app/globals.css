@@ -1,7 +1,7 @@
 :root{
   --bg:#FFFFFF;--line:#ECEAE6;--pool:#F7F8F7;--ink:#171717;--ink2:#62605C;--on-ink:#FFFFFF;--shade:.0975;
   --font-sans:var(--font-instrument),system-ui,sans-serif;
-  --air:clamp(120px,21vh,220px);
+  --air:clamp(92px,15vh,170px);
   color-scheme:light dark;
 }
 @media (prefers-color-scheme:dark){
@@ -16,7 +16,7 @@ button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:6px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .page{position:relative;isolation:isolate;overflow-x:clip}
-.wrap{width:100%;max-width:1216px;margin-inline:auto;padding-inline:40px}
+.wrap{width:100%;max-width:clamp(1216px,88vw,1400px);margin-inline:auto;padding-inline:40px}
 h1,h2{font-weight:400;letter-spacing:-.022em;text-wrap:balance}
 h1{font-size:clamp(34px,min(4vw,6.6svh),max(56px,min(2.6vw,64px)));line-height:1.14}
 h1 span{display:block}
@@ -63,7 +63,7 @@ footer nav a:hover{color:var(--ink)}
 .hero .wrap{max-width:1100px}
 .say{text-align:center;padding-top:clamp(20px,6vh,60px)}
 .live{--go:.8s cubic-bezier(.3,.8,.2,1);position:relative;margin-top:14px;padding-bottom:58px}
-.win{position:relative;height:var(--hw);overflow:hidden;isolation:isolate}
+.win{position:relative;height:var(--hw);overflow:clip;isolation:isolate}
 .win-app{position:absolute;inset:0}
 .hand{position:absolute;z-index:3;left:0;top:0;width:20px;fill:#141518;stroke:#FFF;stroke-width:1.6;opacity:0;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
 .hand[data-on]{opacity:1}
@@ -89,24 +89,35 @@ footer nav a:hover{color:var(--ink)}
 .hero>.ride .spot{bottom:calc(118px + var(--lift) - 272px);transform:translate(min(0px,(100vw - 1190px)/2),var(--low))}
 .pool .spot{left:0;top:0;margin:0;transform:translate(-330px,-260px)}
 
-/* one thing per screen */
-.alone article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px);gap:40px clamp(60px,10vw,150px);align-items:center;max-width:1000px;margin:var(--air) auto 0}
-.alone article:nth-child(even){grid-template-columns:minmax(0,480px) minmax(0,1fr)}
+/* one thing per screen: what you asked, who did it, and what came back, as large as the screen has room for */
+.alone{--words:clamp(300px,26.5vw,390px)}
+.alone article{display:grid;grid-template-columns:var(--words) minmax(0,1fr);gap:clamp(48px,5.4vw,84px);align-items:center;margin-top:var(--air)}
+.alone article:nth-child(even){grid-template-columns:minmax(0,1fr) var(--words)}
 .alone article:nth-child(even) .words{order:1}
-.alone h2{font-size:clamp(30px,3vw,42px)}
-.thing{position:relative;isolation:isolate;padding:40px}
+.alone h2{font-size:clamp(34px,4.1vw,56px);line-height:1.08}
+.alone .words p:not(.sr-only){margin-top:18px;font-size:18px;text-wrap:pretty}
+.thing{position:relative;isolation:isolate;padding:38px 40px 40px}
 .pool{position:absolute;z-index:-1;inset:0;border-radius:32px;overflow:hidden;background:var(--pool)}
-.piece{position:relative;min-width:0}
-.said{margin-bottom:10px}
-.made{border:1px solid var(--line);border-radius:22px;overflow:hidden;background:var(--bg)}
-.shop .made{height:340px}
+.piece{position:relative;min-width:0;pointer-events:none}
+/* the cat sits on the card, left of the question */
+.said{display:flex;justify-content:flex-end;align-items:flex-end;min-height:86px;margin:0 0 12px 124px}
+.said .piece{flex:1}
+.card{position:relative}
+.who{position:absolute;left:24px;bottom:calc(100% - 3px);width:92px;clip-path:inset(-40px -40px 0);pointer-events:none}
+.made{border:1px solid var(--line);border-radius:22px;overflow:clip;background:var(--bg)}
+.hub .made{height:430px;mask-image:linear-gradient(#000 86%,transparent)}
+/* the same chat on the Mac and on the iPhone */
+.trip .thing{display:grid;grid-template-columns:minmax(0,1fr) 248px;grid-template-rows:auto 1fr;column-gap:24px}
+.trip .shot{grid-area:1/2/3/3;align-self:center}
 .shot img{display:block;width:248px;max-width:100%;height:auto;margin-inline:auto;border-radius:38px;border:1px solid var(--line)}
 .plain{margin-top:var(--air);text-align:center}
-.plain .words{max-width:560px;margin-inline:auto}
+.plain h2{font-size:clamp(32px,3.6vw,50px)}
+.plain .words p:not(.sr-only){margin-top:14px;font-size:18px}
+.plain .words{max-width:680px;margin-inline:auto}
 .lone{max-width:720px;margin:48px auto 0;text-align:left}
 .tiny{margin-top:18px;font-size:14px;color:var(--ink2)}
 
-.end{position:relative;isolation:isolate;margin-top:var(--air);padding-top:236px;overflow:clip}
+.end{position:relative;isolation:isolate;margin-top:24px;padding-top:236px;overflow:clip}
 .end .spot{bottom:-84px;transform:translateX(-46px) scale(.46);transform-origin:590px 716px}
 footer.wrap{position:relative;display:flex;align-items:center;gap:28px;padding-block:44px 34px;font-size:14.5px;color:var(--ink2)}
 footer .brand{color:var(--ink)}
@@ -119,6 +130,27 @@ footer nav{display:flex;gap:24px;margin-left:auto}
 
 @media (max-width:380px){.nav .ask{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 @media (max-width:900px){.board{width:62px;height:190px}}
+/* the words go above the card */
+@media (max-width:1120px){
+  .alone article,.alone article:nth-child(even){grid-template-columns:minmax(0,1fr);gap:34px;max-width:720px;margin-inline:auto}
+  .alone article:nth-child(even) .words{order:0}
+  .alone .words{max-width:560px}
+}
+/* the iPhone on its own, with the cat beside it */
+@media (max-width:760px){
+  .trip .thing{display:block;padding-block:26px}.trip :is(.said,.made){display:none}
+  .trip .card{position:static}.trip .who{left:auto;right:28px}
+  .trip .words p:not(.sr-only){padding-right:120px}
+}
+/* no room beside the question: the cat sits on top of it all */
+@media (max-width:620px){
+  .thing{padding:18px 14px 14px}.pool{border-radius:26px}
+  .alone article,.alone article:nth-child(even){gap:22px}
+  .alone .words p:not(.sr-only){padding-right:98px}
+  .said{min-height:0;margin:0 0 10px}
+  .card{position:static}.alone .who{left:auto;right:18px;width:74px;bottom:calc(100% - 2px)}
+  .hub .made{height:400px}
+}
 @media (max-width:760px){
   .wrap{padding-inline:24px}
   .nav{height:64px}
@@ -131,9 +163,6 @@ footer nav{display:flex;gap:24px;margin-left:auto}
   .live{margin:58px -10px 0}
   .one{width:72px}
   .tries{justify-content:flex-start;justify-content:safe center;overflow-x:auto;scrollbar-width:none;margin-inline:-14px;padding-inline:14px}
-  .thing{padding:22px 16px}.pool{border-radius:26px}
-  .alone article,.alone article:nth-child(even){grid-template-columns:minmax(0,1fr);gap:28px}
-  .alone article:nth-child(even) .words{order:0}
   .end .spot{transform:translateX(calc(var(--edge) - 20px)) scale(.36)}
   footer.wrap{flex-wrap:wrap;gap:14px 24px}
 }
@@ -170,6 +199,12 @@ footer nav{display:flex;gap:24px;margin-left:auto}
   @keyframes twinkle{50%{transform:rotate(-14deg) scale(1.22)}}
   .star .on{transform-origin:50% 54%}
   .star:hover .on{animation:twinkle .45s cubic-bezier(.3,.8,.3,1)}
+  .who .pose{animation:up .6s cubic-bezier(.3,.8,.3,1) .7s backwards}
+  .rise.wait .who .pose{animation:none;transform:translateY(100%)}
+  /* the answer is given on the iPhone, after the Mac has asked */
+  .trip .shot{animation:answer .7s cubic-bezier(.2,.8,.2,1) 1.9s backwards}
+  @keyframes answer{from{opacity:0;transform:translateY(24px)}}
+  .trip .rise.wait .shot{animation:none;opacity:0}
   .rise{transition:opacity .9s,transform 1s cubic-bezier(.2,.8,.2,1)}
   .rise.wait{opacity:0;transform:translateY(20px)}
 }

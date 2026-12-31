@@ -14,14 +14,19 @@ const COATS = {
   calico: { art: 'calico', coat: '#FFFAF3', tip: '#3A3230', paw: '#FFFAF3' },
   orange: { art: 'orange-tabby', coat: '#F59B49', tip: '#D36F28', paw: '#FFEEDB', bib: '#FFEEDB', bars: '#D3691F' },
   siamese: { art: 'siamese', coat: '#F7ECDF', tip: '#5B4437', paw: '#6B5142' },
+  silver: { art: 'silver-tabby', coat: '#CFD5DD', tip: '#5D6573', paw: '#F7F8FB', bib: '#F7F8FB', bars: '#5D6573' },
   grey: { art: 'british-shorthair', coat: '#8F9AB1', tip: '#77829A', paw: '#A3AEC4' },
+  coon: { art: 'maine-coon', coat: '#A57F5B', tip: '#5C3F2B', paw: '#F3EAD7', bib: '#F3EAD7', bars: '#5C3F2B' },
+  abyssinian: { art: 'abyssinian', coat: '#CB734A', tip: '#7E3A22', paw: '#EBB98F', bib: '#EBB98F' },
 } satisfies Record<string, Coat>;
 
 const EYES = /<rect x="54\.2"[^>]*><\/rect><rect x="76\.0"[^>]*><\/rect>/;
 const BOX = 'x="-100" y="-100" width="1300" height="700"';
 
-/** A pen for one drawing. `name` keeps its ids apart from the other drawings on the page. */
-function pen(name: string) {
+let drawn = 0;
+/** A pen for one drawing, whose ids are its own: a cat can be on the page twice, and one of them hidden. */
+function pen() {
+  const name = `cat${drawn++}-`;
   const outline = CAT_CLIP.match(/d="([^"]+)"/)![1];
   let ids = 0;
   const id = () => `${name}${ids++}`;
@@ -76,7 +81,7 @@ function pen(name: string) {
 }
 
 type Who = keyof typeof COATS;
-const one = (name: string, box: string, draw: (p: ReturnType<typeof pen>) => string) => { const p = pen(name); return p.svg(box, draw(p)); };
+const one = (box: string, draw: (p: ReturnType<typeof pen>) => string) => { const p = pen(); return p.svg(box, draw(p)); };
 /** Each pose stands on y = 6, in the same box. */
-export const sit = (w: Who, flip = false) => one(`s${w}${flip ? 'f' : ''}`, '-104 -200 208 208', (p) => p.sitting(COATS[w], 8, 0, flip));
-export const lie = (w: Who, flip = false) => one(`l${w}${flip ? 'f' : ''}`, '-104 -164 208 172', (p) => p.loaf(COATS[w], flip ? 6 : -6, 2, flip));
+export const sit = (w: Who, flip = false) => one('-104 -200 208 208', (p) => p.sitting(COATS[w], 8, 0, flip));
+export const lie = (w: Who, flip = false) => one('-104 -164 208 172', (p) => p.loaf(COATS[w], flip ? 6 : -6, 2, flip));

@@ -35,9 +35,11 @@ Run from the repo root, with `npm run <name>` or `make <name>`:
 
 ## The website
 
-One page about one thing: the app. The landing is almost empty: what it is, the downloads, and the app's own message box with a cat on it. The first question plays once by itself, and two more are yours to try. Further down there is one result per screen (it uses your browser, makes you apps, ships your code, works as a team, comes with you), then the AIs it runs on, and the downloads again. Everything is set in Instrument Sans.
+One page about one thing: the app. The landing is almost empty: what it is, the downloads, and the app's own message box with a cat on it. The first question plays once by itself, and two more are yours to try. Further down there is one result per screen (it uses your browser, makes you apps, ships your code, works as a team, comes with you): what you asked, the cat that took it, and what came back, as large as the screen has room for. Then the AIs it runs on, and the downloads again. Everything is set in Instrument Sans.
 
-**Keep it calm.** One picture per screen, few words, lots of empty space. The colour comes from the cats and the app, never from the page. What moves plays once and then rests.
+**Keep it calm.** One picture per screen, few words, room to breathe. The colour comes from the cats and the app, never from the page. What moves plays once, when you reach it, and then rests.
+
+**Nothing scrolls but the page.** The app's lists and chats scroll in the app; here they would catch the wheel whenever the pointer is on them. `capture.mjs` takes that out of the copied styles, so check it with the pointer over a card, not beside it.
 
 **Never scale the app.** Every piece and picture of it is as large on the page as it is in the app, so its text stays sharp. Make room by showing one pane (`scripts/app/window.css`), never with `transform: scale` or `zoom`. The iPhone's pictures are saved at 2 and 3 times the size they are shown.
 

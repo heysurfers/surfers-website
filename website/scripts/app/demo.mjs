@@ -88,7 +88,7 @@ export const PLAN = {
   steps: ['Drawing the map'],
   reply: 'Your week is on the map: one part of town a day, and dinner by the water. It’s an **App**, so it changes when your plans do.',
   app: { title: 'Lisbon', icon: '🗺️', page: 'lisbon' },
-  asks: undefined, answers: undefined,
+  asks: undefined, answers: undefined, ago: 0,
 };
 
 /** A chat with three of them in it, planning together. */
@@ -134,7 +134,7 @@ export const PROJECT = {
   ],
 };
 
-/** The task that is ready. */
+/** The task that is ready: what was asked, what it did, and what it changed. */
 export const JOB = {
   id: 'j-scale',
   brief: 'Let people change the servings on a recipe and scale every ingredient to match.',
@@ -144,7 +144,52 @@ export const JOB = {
     { label: 'Show me at 12 servings', line: 'Takes a screenshot' },
   ],
   pr: { number: 42, url: 'https://github.com/example/recipe-app/pull/42', branch: 'feature/scale-recipes' },
-  files: ['src/Ingredients.tsx', 'src/store.ts'],
+  files: [
+    {
+      path: 'src/Ingredients.tsx', added: 6, removed: 2, status: 'M',
+      diff: `@@ -1,14 +1,17 @@
+ import { useRecipe } from './store';
++import { Stepper } from './ui';
+ 
+ export function Ingredients() {
+   const r = useRecipe();
++  const by = r.servings / r.base;
+ 
+   return (
+     <ul>
++      <Stepper recipe={r} />
+       {r.items.map((i) => (
+-        <Row i={i} qty={i.qty} />
++        <Row i={i} qty={i.qty * by} />
+       ))}
+     </ul>
+   );
+ }
+@@ -22,7 +25,8 @@ function Row()
+   return (
+     <li>
+-      {qty} {i.unit} {i.name}
++      <b>{qty} {i.unit}</b>
++      <span>{i.name}</span>
+     </li>
+   );
+`,
+    },
+    {
+      path: 'src/store.ts', added: 4, removed: 0, status: 'M',
+      diff: `@@ -8,6 +8,10 @@ export const useRecipe = create((set) => ({
+   items: [],
+   base: 4,
++  servings: 4,
++  serve: (servings) => {
++    set({ servings });
++  },
+   load: async (id) => {
+     set(await fetchRecipe(id));
+   },
+`,
+    },
+  ],
 };
 
 /** Puts the crew above on top of the app's state. `ids` maps our ids to the app's; `at` says which chat is in which state. */
@@ -196,7 +241,7 @@ export function dress(s, ids, at) {
     s.tasks.push({
       id, projectId: p.id, title, brief: ready ? JOB.brief : title, agent: p.agent, model: p.model, effort: p.effort, status, busy: status === 'working', line, steps: [],
       branch: `feature/${title.toLowerCase().replaceAll(' ', '-')}`, dir: '', folders: [repo], allowShell: false,
-      worktrees: ready ? [{ folderPath: repo, folderName: PROJECT.repo, path: '', branch: JOB.pr.branch, baseBranch: 'main', baseCommit: '', merged: false, changed: JOB.files }] : [],
+      worktrees: ready ? [{ folderPath: repo, folderName: PROJECT.repo, path: '', branch: JOB.pr.branch, baseBranch: 'main', baseCommit: '', merged: false, changed: JOB.files.map((f) => f.path) }] : [],
       createdAt: t - DAY / 24, updatedAt: t, seenAt: NOW, ...(ready ? { readyAt: t, hasChanges: true, nextSteps: JOB.next, summary: JOB.reply } : {}),
     });
   }

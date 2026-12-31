@@ -68,6 +68,9 @@ function css() {
       .replace(/(^|[\s>])iframe(?![\w-])/g, '$1[data-page]')).filter((s) => !/^:host[.:[]/.test(s));
     if (!r.selectors.length) return r.remove();
   });
+  // Nothing the page shows of the app scrolls by itself: with the pointer on it, the page has to keep moving.
+  sheet.walkDecls(/^overflow/, (d) => { d.value = d.value.replace(/auto|scroll/g, 'hidden'); });
+  sheet.walkDecls(/^(overscroll-behavior|content-visibility)/, (d) => d.remove());
   sheet.walkAtRules('font-face', (a) => a.remove());
   sheet.walkAtRules('media', (a) => { if (/width/.test(a.params)) { a.name = 'container'; a.params = `window ${a.params}`; } });
   for (let gone = true; gone;) { gone = false; sheet.walkAtRules((a) => { if (a.nodes && !a.nodes.some((n) => n.type !== 'comment')) { a.remove(); gone = true; } }); }
@@ -123,13 +126,15 @@ const markup = (page, wanted, made) => page.evaluate(({ wanted, without, made })
 const fill = (html, over) => html.replace(/(<div[^>]*data-page="([\w-]+)"[^>]*>)<\/div>/g, (_all, open, name) => {
   let doc = cinema(fs.readFileSync(path.join(site, 'scripts/app', `${name}.html`), 'utf8'));
   if (name === 'cinema') doc = doc.replace(/<style>[^]*<\/style>/, (css) => css.replace(/(-?[\d.]+)px/g, (_px, n) => `${+(n / 11).toFixed(3)}cqw`));
+  // A page in a piece starts when the piece does (.wait in window.css).
+  doc = doc.replace('</style>', '*{animation-play-state:var(--run,running)!important}</style>');
   doc = doc.replace(/@media \((max-width)/g, '@container ($1').replace(/<!doctype html>|<meta[^>]*>/gi, '').replace(/:root/g, ':host').replace(/(^|\n)body\{/g, '$1.page{min-height:100%;').replace(/'Instrument Sans'/g, 'var(--font-sans)')
     .replace(/<\/style>/, `</style><div class="page${over ? ' over' : ''}">`).replace(/\n+/g, '') + '</div>';
   return `${open}<template shadowrootmode="open">${doc}</template></div>`;
 });
 
 /** One piece of a screen with the elements it sits in, which keep the app's styles on it and take no room themselves. */
-const piece = async (page, selector, made) => {
+const piece = async (page, selector, { made, over = true } = {}) => {
   await mark(page, selector);
   return fill(await page.evaluate(({ selector, made }) => {
     const el = document.querySelector(selector);
@@ -140,6 +145,10 @@ const piece = async (page, selector, made) => {
       box.dataset.page = x.matches('iframe') ? made : 'cinema';
       x.replaceWith(box);
     });
+    // Buttons that only show under the pointer, and the day and times, which the chat on the landing has.
+    out.querySelectorAll('.mact, .under, .stamp, [hidden]').forEach((x) => x.remove());
+    // What comes in one after another is numbered (window.css).
+    for (const list of ['.df-line', '.g-msg', '.chatcol > *']) [...out.querySelectorAll(list), ...(list.startsWith('.chatcol') && out.matches('.chatcol') ? out.children : [])].forEach((x, i) => x.style.setProperty('--i', String(i)));
     for (const x of [out, ...out.querySelectorAll('*')]) {
       for (const a of [...x.attributes]) if (/^(aria-(?!current|pressed|selected|expanded)|data-(?!page)|title|role|name)/.test(a.name) || (a.name === 'id' && !x.closest('svg'))) x.removeAttribute(a.name);
       if (x.matches('button, a, input, [tabindex]')) x.setAttribute('tabindex', '-1');
@@ -152,7 +161,7 @@ const piece = async (page, selector, made) => {
       out = box;
     }
     return out.outerHTML;
-  }, { selector, made }), true);
+  }, { selector, made }), over);
 };
 
 // Four copies of the app at once, each through some of the screens.
@@ -192,26 +201,38 @@ try {
     for (let i = 0; i < (c.answers?.length || 0); i++) await take(`answer${i}`, `answer${i}`);
   };
   /** What you say, and what is made of it: one piece each, further down the page. */
-  const pair = async ({ page }, id, made, selector = '.main .user-msg') => {
-    pieces[`said-${id}`] = await piece(page, selector);
-    pieces[`made-${id}`] = await piece(page, made, CREWS.find((c) => c.id === id)?.app?.page);
+  const pair = async ({ page }, id, made, how) => {
+    pieces[`said-${id}`] = await piece(page, '.main .user-msg');
+    if (made) pieces[`made-${id}`] = await piece(page, made, how);
   };
   const [a, b, c, d] = copies;
   await Promise.all([
     (async () => { await story(a, 'plan'); })(),
-    (async () => { await story(b, 'movie'); b.at.step = 1; await b.crew('movie', 'working'); await b.watch(); await pair(b, 'movie', '.panel-in'); })(),
+    (async () => {
+      await story(b, 'movie');
+      b.at.step = 1;
+      await b.crew('movie', 'working');
+      await pair(b, 'movie');
+      await b.watch({ large: true });
+      pieces['made-movie'] = await piece(b.page, '.main > .col', { over: false });
+      await b.crew('trip');
+      await pair(b, 'trip', '.main .chatcol');
+    })(),
     (async () => {
       await story(c, 'money');
       await c.crew('shop');
       await c.page.locator('.app-card').click();
       await c.page.getByRole('button', { name: 'Minimize' }).click();
       await c.still();
-      await pair(c, 'shop', '.aw');
+      await pair(c, 'shop', '.aw', { made: 'price-watch' });
     })(),
     (async () => {
       await d.hub();
-      await pair(d, 'hub', '.work');
+      await pair(d, 'hub');
+      await d.job();
+      pieces['made-hub'] = await piece(d.page, '.prw');
       await d.group();
+      pieces['said-move'] = await piece(d.page, '.g-thread-body .user-msg');
       pieces['made-move'] = await piece(d.page, '.g-thread-body');
       await d.limits();
       pieces.limits = await piece(d.page, '.ut-grid');
