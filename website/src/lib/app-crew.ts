@@ -1,6 +1,6 @@
 // Made by `make app-window` (scripts/app/capture.mjs) from scripts/app/demo.mjs. Do not edit by hand.
 /** Changes with the app's files, so browsers can keep them for good. */
-export const APP_WINDOW_V = '2bf9dafb82';
+export const APP_WINDOW_V = '01bd1474bd';
 /** What each part of the app on the page says, for people who can't see it. */
 export const APP_SAYS: Record<string, string> = {
   "movie": "You: Two seats together for Saturday’s IMAX, somewhere in the middle. Movie night: Row G, seats 8 and 9, Saturday at 7:30 pm. They’re in the basket and I stopped at the payment page. Take them?",

@@ -5,9 +5,11 @@ import { Downloads } from '@/components/download';
 import { Motion } from '@/components/motion';
 import { Pose } from '@/components/pose';
 import { Ride } from '@/components/ride';
+import { Star } from '@/components/star';
 import { Bit } from '@/components/window';
 import { APP_SAYS } from '@/lib/app-crew';
 import { links } from '@/lib/site';
+import { stars } from '@/lib/stars';
 import { lie, sit } from '@/lib/surfers';
 
 /** Who takes each question on the landing, in the order of ASKS (lib/asks.ts). */
@@ -34,13 +36,14 @@ const Phone = () => {
   );
 };
 
-export default function Home() {
+export default async function Home() {
+  const count = await stars();
   return (
     <div className="page">
       <CatClip />
       <header className="nav wrap">
         <Brand />
-        <nav aria-label="Main"><a href={links.source}>GitHub</a></nav>
+        <nav aria-label="Main"><Star count={count} /></nav>
       </header>
 
       <main>
@@ -88,6 +91,7 @@ export default function Home() {
           </div>
           <Downloads />
           <p className="tiny">Windows may warn you, as the beta isn’t code-signed yet: choose More info, then Run anyway.</p>
+          <Star count={count} />
         </section>
       </main>
 

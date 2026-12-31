@@ -18,7 +18,7 @@ button{font:inherit;color:inherit}
 .page{position:relative;isolation:isolate;overflow-x:clip}
 .wrap{width:100%;max-width:1216px;margin-inline:auto;padding-inline:40px}
 h1,h2{font-weight:400;letter-spacing:-.022em;text-wrap:balance}
-h1{font-size:clamp(34px,min(4vw,6.6svh),56px);line-height:1.14}
+h1{font-size:clamp(34px,min(4vw,6.6svh),max(56px,min(2.6vw,64px)));line-height:1.14}
 h1 span{display:block}
 h1 span+span{color:var(--ink2)}
 h2{font-size:clamp(28px,2.7vw,38px);line-height:1.18}
@@ -39,19 +39,30 @@ h2{font-size:clamp(28px,2.7vw,38px);line-height:1.18}
 [data-os=phone] .downloads .send{display:inline-flex}
 
 .nav{display:flex;align-items:center;height:76px}
-.nav nav{margin-left:auto;font-size:15px;color:var(--ink2)}
-.nav nav a:hover,footer nav a:hover{color:var(--ink)}
+.nav nav{margin-left:auto}
+.star{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 12px;border-radius:999px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font-size:14.5px;font-weight:500;white-space:nowrap}
+/* without a number the star is the last thing in it, as far from its edge as the mark is from the other */
+.star:not(:has(b)){padding-right:11px}
+.star:hover{box-shadow:inset 0 0 0 1px var(--ink2)}
+.star:focus-visible{border-radius:999px}
+.star svg{width:16px;height:16px;fill:currentColor;flex:none}
+.star .on{margin-left:1px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linejoin:round;overflow:visible}
+.star:hover .on{fill:#F5B52E;stroke:#F5B52E}
+.star b{margin-left:-3px;font-weight:500;font-variant-numeric:tabular-nums}
+.plain .star{margin-top:34px}
+footer nav a:hover{color:var(--ink)}
 .brand{display:inline-flex;align-items:center;gap:8px}
 .brand svg:first-child{width:26px;height:26px}
 .brand .word{height:26px;width:auto;margin-top:4px}
 .pose,.pose svg{display:block}
 .pose svg{width:100%;height:auto;overflow:visible}
 
-/* the landing. --hw: how high the chat is. --lift: how far the message box is above its place in it while you write */
-.hero{--hw:clamp(410px,100svh - 370px,600px);position:relative;isolation:isolate}
+/* the landing. --hw: how high the chat is. --lift: how far the message box is above its place in it while you write.
+   --low: on a low screen the ride moves down, so the board ends under the header */
+.hero{--hw:clamp(410px,100svh - 370px,600px);--lift:calc(var(--hw)*.46);--low:clamp(0px,(880px - 100svh)*.36,100px);position:relative;isolation:isolate}
 .hero .wrap{max-width:1100px}
 .say{text-align:center;padding-top:clamp(20px,6vh,60px)}
-.live{--lift:calc(var(--hw)*.46);--go:.8s cubic-bezier(.3,.8,.2,1);position:relative;margin-top:14px;padding-bottom:58px}
+.live{--go:.8s cubic-bezier(.3,.8,.2,1);position:relative;margin-top:14px;padding-bottom:58px}
 .win{position:relative;height:var(--hw);overflow:hidden;isolation:isolate}
 .win-app{position:absolute;inset:0}
 .hand{position:absolute;z-index:3;left:0;top:0;width:20px;fill:#141518;stroke:#FFF;stroke-width:1.6;opacity:0;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
@@ -75,7 +86,7 @@ h2{font-size:clamp(28px,2.7vw,38px);line-height:1.18}
 .board{width:78px;height:239px;offset-distance:100%;offset-rotate:auto 90deg}
 .board .cut{fill:var(--bg)}
 .hero>.ride{top:-76px;bottom:-60px}
-.hero>.ride .spot{bottom:calc(118px + var(--hw)*.46 - 272px);transform:translateX(min(0px,(100vw - 1260px)/2))}
+.hero>.ride .spot{bottom:calc(118px + var(--lift) - 272px);transform:translate(min(0px,(100vw - 1190px)/2),var(--low))}
 .pool .spot{left:0;top:0;margin:0;transform:translate(-330px,-260px)}
 
 /* one thing per screen */
@@ -89,7 +100,7 @@ h2{font-size:clamp(28px,2.7vw,38px);line-height:1.18}
 .said{margin-bottom:10px}
 .made{border:1px solid var(--line);border-radius:22px;overflow:hidden;background:var(--bg)}
 .shop .made{height:340px}
-.shot img{display:block;width:248px;height:auto;margin-inline:auto;border-radius:38px;border:1px solid var(--line)}
+.shot img{display:block;width:248px;max-width:100%;height:auto;margin-inline:auto;border-radius:38px;border:1px solid var(--line)}
 .plain{margin-top:var(--air);text-align:center}
 .plain .words{max-width:560px;margin-inline:auto}
 .lone{max-width:720px;margin:48px auto 0;text-align:left}
@@ -106,21 +117,29 @@ footer nav{display:flex;gap:24px;margin-left:auto}
 .lost .pose{width:150px}
 .lost p{margin-bottom:12px;color:var(--ink2)}
 
+@media (max-width:380px){.nav .ask{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media (max-width:900px){.board{width:62px;height:190px}}
 @media (max-width:760px){
   .wrap{padding-inline:24px}
   .nav{height:64px}
   h1{font-size:min(9.4vw,44px)}
-  .hero{--hw:min(66svh,540px)}
-  .hero>.ride .spot{transform:translateX(-232px) scale(.56);transform-origin:815px 484px}
+  /* --edge: what is missing for the board on a very narrow page, or what is to spare on a wider one */
+  .page{--edge:min(60px,50vw - 192px)}
+  .hero{--hw:clamp(420px,100svh - 430px,600px);--lift:calc(var(--hw)*.54)}
+  .hero>.ride .spot{transform:translateX(calc(var(--edge) - 232px)) scale(.56);transform-origin:815px 484px}
+  .board{width:78px;height:239px}
   .live{margin:58px -10px 0}
   .one{width:72px}
-  .tries{justify-content:flex-start;overflow-x:auto;scrollbar-width:none;margin-inline:-14px;padding-inline:14px}
+  .tries{justify-content:flex-start;justify-content:safe center;overflow-x:auto;scrollbar-width:none;margin-inline:-14px;padding-inline:14px}
   .thing{padding:22px 16px}.pool{border-radius:26px}
   .alone article,.alone article:nth-child(even){grid-template-columns:minmax(0,1fr);gap:28px}
   .alone article:nth-child(even) .words{order:0}
-  .end .spot{transform:translateX(-20px) scale(.36)}
+  .end .spot{transform:translateX(calc(var(--edge) - 20px)) scale(.36)}
   footer.wrap{flex-wrap:wrap;gap:14px 24px}
 }
+
+/* wide enough for each half of the headline to have a line */
+@media (min-width:480px) and (max-width:760px){h1{font-size:min((100vw - 52px)/11.4,44px)}}
 
 /* What moves. All of it plays once and then rests; with reduced motion it is simply there. */
 @media (prefers-reduced-motion:reduce){.tries svg{display:none}.tries button{padding-left:15px}}
@@ -148,6 +167,9 @@ footer nav{display:flex;gap:24px;margin-left:auto}
   .eyes{transition:transform .18s ease-out}
   .lids{transform-box:fill-box;transform-origin:50% 50%;transition:transform .07s}
   .lids.shut{transform:scaleY(.08)}
+  @keyframes twinkle{50%{transform:rotate(-14deg) scale(1.22)}}
+  .star .on{transform-origin:50% 54%}
+  .star:hover .on{animation:twinkle .45s cubic-bezier(.3,.8,.3,1)}
   .rise{transition:opacity .9s,transform 1s cubic-bezier(.2,.8,.2,1)}
   .rise.wait{opacity:0;transform:translateY(20px)}
 }

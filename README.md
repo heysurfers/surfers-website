@@ -49,6 +49,10 @@ One page about one thing: the app. The landing is almost empty: what it is, the 
 
 Behind the landing, as faint as a shadow, a surfboard comes down the page, turns under the message box, goes up again and leaves its line. `src/lib/ride.ts` has the way it goes; the board and the front of the line follow it at the same pace (`go` and `draw` in `globals.css`), once. It does so again at the end of the page, and parts of the line are under the results in between. `--shade` sets how faint it is, in light and in dark.
 
+### The stars
+
+"Give us a star" in the header and above the footer goes to the app's repo, with how many stars it has. `src/lib/stars.ts` asks GitHub for the number on the server, at most once an hour, so no visitor's browser has to. There is no number until there is a first star, and when GitHub doesn't answer the page keeps the last one it had.
+
 ### The questions
 
 - `src/lib/asks.ts`: the three questions. `page.tsx` says which cat takes which.

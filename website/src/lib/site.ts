@@ -15,7 +15,9 @@ export const site = {
       : 'https://heysurfers.com'),
 };
 
-const REPO = 'https://github.com/lucassimzq/surfers';
+/** The app's repo on GitHub. */
+export const REPO_NAME = 'lucassimzq/surfers';
+const REPO = `https://github.com/${REPO_NAME}`;
 
 export const links = {
   source: REPO,
