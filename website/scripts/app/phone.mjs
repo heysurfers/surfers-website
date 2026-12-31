@@ -1,17 +1,16 @@
 // Writes the made-up crew as a state the iPhone app can show, with its clock moved to today, 9:41.
-//   node scripts/app/phone.mjs <Surfers repo>/app <file.json> [answer0]
-// The last word is the state the Lisbon chat is in: the page shows it before (list, chat) and after (answered) a tap.
+//   node scripts/app/phone.mjs <Surfers repo>/app <file.json>
 // Then, in the Surfers repo, copy SiteShotsTests.swift from here into ios/Tests (don't commit it there), run
 // `xcodegen generate` in ios/, and run that one test with TEST_RUNNER_SURFERS_STATE=<file.json> and
 // TEST_RUNNER_SURFERS_SHOTS=<folder>. While <folder>/<name>.ready exists, take the simulator's picture
-// (xcrun simctl io <id> screenshot). The site keeps them as public/iphone/<list|chat|answered>-<light|dark>.webp, as
-// large as the phone draws them, so they stay sharp on any screen.
+// (xcrun simctl io <id> screenshot). The site keeps them as public/iphone/answered-<light|dark>-<600|900>.webp, two and
+// three times as wide as the page shows them, so they stay sharp on any screen.
 import fs from 'node:fs';
 import path from 'node:path';
 import { NOW } from './demo.mjs';
 import { stage } from './stage.mjs';
 
-const [app, out, state = 'done'] = process.argv.slice(2);
+const [app, out] = process.argv.slice(2);
 if (!app || !out) {
   console.error('Usage: node scripts/app/phone.mjs <Surfers repo>/app <file.json>');
   process.exit(1);
@@ -24,7 +23,7 @@ const move = (v) =>
   : v;
 const s = await stage(path.resolve(app));
 try {
-  await s.crew('trip', state);
+  await s.crew('trip', 'answer0');
   fs.writeFileSync(out, JSON.stringify(move(await s.state())));
   console.log(`Wrote ${out}`);
 } finally {

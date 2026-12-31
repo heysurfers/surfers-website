@@ -1,144 +1,108 @@
-import type { CSSProperties } from 'react';
+import { Ask } from '@/components/ask';
 import { Brand } from '@/components/brand';
 import { CatClip } from '@/components/cat';
 import { Downloads } from '@/components/download';
 import { Motion } from '@/components/motion';
-import { COMPANY, LEDGE, Pose } from '@/components/surfers';
-import { Logo } from '@/components/who';
-import { Bit, Hero, Stage } from '@/components/window';
-import type { AiId } from '@/lib/ai-logos';
+import { Pose } from '@/components/pose';
+import { Ride } from '@/components/ride';
+import { Bit } from '@/components/window';
 import { APP_SAYS } from '@/lib/app-crew';
-import { downloads, links } from '@/lib/site';
-import { STORIES } from '@/lib/stories';
+import { links } from '@/lib/site';
 import { lie, sit } from '@/lib/surfers';
 
-const AIS: [AiId, string][] = [['claude', 'Claude'], ['chatgpt', 'ChatGPT'], ['grok', 'Grok'], ['antigravity', 'Antigravity'], ['opencode', 'OpenCode'], ['openrouter', 'OpenRouter'], ['api', 'Your own API']];
-/** The end of the page: who sits where on the sun, in hundredths of the page's width. */
-const LAST: [string, number, number, number][] = [[lie('calico'), -34, 7.9, -13], [sit('abyssinian'), -20, 2.7, -7], [sit('siamese'), -6.5, .3, -2], [lie('grey', true), 7, .3, 3], [sit('orange', true), 20.5, 2.8, 8], [lie('coon', true), 34, 7.9, 13]];
+/** Who takes each question on the landing, in the order of ASKS (lib/asks.ts). */
+const TAKERS = [sit('orange'), sit('siamese'), lie('grey')].map((svg, i) => <Pose key={i} svg={svg} />);
+
+/** What the crew can do, one thing per screen. The ids are pieces of the app (lib/app-window.json) and what they say. */
+const DOES = [
+  { id: 'movie', claim: 'Uses your browser', line: 'Watch it work, or take over.', asked: true },
+  { id: 'shop', claim: 'Makes you apps', line: 'Small ones, kept up to date.', asked: true },
+  { id: 'hub', claim: 'Ships your code', line: 'Read the change, then merge it.', asked: true },
+  { id: 'move', claim: 'Works as a team', line: 'They sort it out between them.' },
+  { id: 'trip', claim: 'Comes with you', line: 'The iPhone app is coming soon.', phone: true },
+];
+
+/** The iPhone app's own screen, two and three times as large as it is shown. */
+const Phone = () => {
+  const set = (theme: string) => `/iphone/answered-${theme}-600.webp 600w, /iphone/answered-${theme}-900.webp 900w`;
+  return (
+    <picture className="shot">
+      <source media="(prefers-color-scheme: dark)" srcSet={set('dark')} sizes="248px" />
+      {/* The files are already made in the sizes the page needs, light and dark. */}
+      <img src="/iphone/answered-light-600.webp" srcSet={set('light')} sizes="248px" width={600} height={1303} alt="" loading="lazy" decoding="async" />
+    </picture>
+  );
+};
 
 export default function Home() {
   return (
     <div className="page">
-      <a className="skip" href="#main">Skip to the page</a>
       <CatClip />
-
       <header className="nav wrap">
         <Brand />
-        <nav aria-label="Main">
-          <a href={links.releases}>What’s new</a>
-          <a href={links.source}>GitHub</a>
-        </nav>
-        <a className="btn small" href="#download">Download</a>
+        <nav aria-label="Main"><a href={links.source}>GitHub</a></nav>
       </header>
 
-      <main id="main">
+      <main>
         <section className="hero">
+          <Ride id="top" board />
           <div className="wrap">
-            <h1><span>Your crew of AI agents. </span><span>Work. Personal. All in one.</span></h1>
-            <Downloads />
-            <p className="fine">Free and open source, in beta.</p>
-            <Hero cats={LEDGE} />
-          </div>
-        </section>
-
-        <section className="story" data-at="0" aria-label="What the crew can do">
-          <div className="wrap">
-            <div className="chapters">
-              {STORIES.map((s, i) => (
-                <article key={s.id} className="chapter" data-on={i ? undefined : ''}>
-                  <div className="words">
-                    <h2>{s.claim}</h2>
-                    <p>{s.line}</p>
-                    <p className="sr-only">{APP_SAYS[s.id]}</p>
-                  </div>
-                </article>
-              ))}
+            <div className="say">
+              <h1><span>Your crew of AI agents. </span><span>Work. Personal. All in one.</span></h1>
+              <Downloads />
             </div>
-            <div className="stay"><Stage company={COMPANY} /></div>
+            <Ask cats={TAKERS} />
           </div>
         </section>
 
-        <section className="wrap plans">
-          <div className="head rise">
+        <section className="alone wrap" aria-label="What the crew can do">
+          {DOES.map(({ id, claim, line, asked, phone }) => (
+            <article key={id} className={id}>
+              <div className="words rise">
+                <h2>{claim}</h2>
+                <p>{line}</p>
+                <p className="sr-only">{APP_SAYS[id]}</p>
+              </div>
+              <div className="thing rise">
+                <div className="pool"><Ride id={id} /></div>
+                {asked && <div className="said"><Bit what={`said-${id}`} /></div>}
+                {phone ? <Phone /> : <div className="made"><Bit what={`made-${id}`} /></div>}
+              </div>
+            </article>
+          ))}
+        </section>
+
+        <section className="wrap plain">
+          <div className="words rise">
             <h2>Every AI you pay for, in one place.</h2>
-            <p>Use the plans you already have, give each crew member its own AI, and see how much is left. No plan? OpenCode has free models that need no account.</p>
+            <p>Claude, ChatGPT, Grok, Antigravity and more. Use the plans you already have.</p>
+            <p className="sr-only">The app’s Usage screen shows how much of each plan is used and when it resets.</p>
           </div>
-          <ul className="ais rise" aria-label="The AIs Surfers runs on">
-            {AIS.map(([id, name]) => <li key={id}><Logo id={id} />{name}</li>)}
-          </ul>
-          <div className="desk rise">
-            <Bit what="limits" />
-            <div className="pop"><Bit what="ais" /></div>
-          </div>
-          <p className="sr-only">The app’s Usage screen: how much of each plan is used and when it resets, with the list of AIs a crew member can run on.</p>
+          <div className="lone rise"><Bit what="limits" /></div>
         </section>
 
-        <section className="wrap">
-          <h2 className="rise">You stay in charge.</h2>
-          <ul className="cards">
-            <li className="rise">
-              <div className="shot"><div className="slip"><Bit what="ask" /></div></div>
-              <h3>It asks first</h3>
-              <p>When it needs a site it hasn’t used before, it stops and asks you.</p>
-            </li>
-            <li className="rise">
-              <div className="shot"><div className="slip talk"><Bit what="emoji" /><Bit what="beside" /></div></div>
-              <h3>It listens while it works</h3>
-              <p>Say one more thing, or line up what comes next. The work goes on.</p>
-            </li>
-            <li className="rise">
-              <div className="shot"><div className="slip"><Bit what="routines" /></div></div>
-              <h3>It keeps the hours you set</h3>
-              <p>Every morning, every Friday, whenever. You hear from it when something changed.</p>
-            </li>
-            <li className="rise">
-              <div className="shot"><div className="slip code"><Bit what="note" /></div></div>
-              <h3>It takes notes</h3>
-              <p>Click a line of code, say what you’d change, and send all your notes at once.</p>
-            </li>
-          </ul>
-        </section>
-
-        <section className="wrap take" id="download">
-          <div className="head rise">
+        <section className="wrap plain">
+          <div className="words rise">
             <h2>It all stays on your computer.</h2>
-            <div>
-              <p>Your chats, files and code live with you. The AI you choose sees what it needs to answer, and we never see any of it.</p>
-              <a className="more-link" href={links.source}>The code is open, so you can check</a>
-            </div>
+            <p>Free and open source, in beta. For Mac and Windows, and soon for iPhone.</p>
           </div>
-          <ul className="get rise">
-            <li>
-              <b>Mac</b>
-              <span>Apple chips and Intel, notarized by Apple.</span>
-              <a className="btn" href={downloads.mac}>Download<i className="sr-only"> for Mac</i></a>
-            </li>
-            <li>
-              <b>Windows</b>
-              <span>64-bit. The beta isn’t code-signed yet: if Windows stops it, choose More info, then Run anyway.</span>
-              <a className="btn" href={downloads.windows}>Download<i className="sr-only"> for Windows</i></a>
-            </li>
-            <li>
-              <b>iPhone</b>
-              <span>Works together with your computer.</span>
-              {downloads.iphone ? <a className="btn" href={downloads.iphone}>Get the app</a> : <em>Coming soon</em>}
-            </li>
-          </ul>
+          <Downloads />
+          <p className="tiny">Windows may warn you, as the beta isn’t code-signed yet: choose More info, then Run anyway.</p>
         </section>
       </main>
 
-      <footer className="wrap">
-        <Brand />
-        <nav aria-label="Footer">
-          <a href={links.releases}>What’s new</a>
-          <a href={links.source}>GitHub</a>
-        </nav>
-        <small>© 2026 Surfers</small>
-      </footer>
-      <div className="close" aria-hidden="true">
-        {LAST.map(([svg, x, y, r]) => <span key={x} style={{ '--x': x, '--y': y, '--r': `${r}deg` } as CSSProperties}><Pose svg={svg} /></span>)}
+      <div className="end">
+        <Ride id="end" board />
+        <footer className="wrap">
+          <span className="nap"><Pose svg={lie('calico')} /></span>
+          <Brand />
+          <nav aria-label="Footer">
+            <a href={links.releases}>What’s new</a>
+            <a href={links.source}>GitHub</a>
+          </nav>
+          <small>© 2026 Surfers</small>
+        </footer>
       </div>
-
       <Motion />
     </div>
   );

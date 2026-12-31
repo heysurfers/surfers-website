@@ -4,10 +4,7 @@ const REACH = 2.6;
 /** Keeps every cat on the page alive: their eyes follow the pointer, and each blinks now and then. */
 export function startEyes(page: HTMLElement): () => void {
   const cats = [...page.querySelectorAll<SVGGElement>('.eyes')].map((eyes) => ({ eyes, svg: eyes.ownerSVGElement!, seen: false, timer: 0 }));
-  const io = new IntersectionObserver((all) => all.forEach((e) => {
-    cats.forEach((c) => { if (c.svg === e.target) c.seen = e.isIntersecting; });
-    e.target.classList.toggle('away', !e.isIntersecting);
-  }));
+  const io = new IntersectionObserver((all) => all.forEach((e) => cats.forEach((c) => { if (c.svg === e.target) c.seen = e.isIntersecting; })));
   new Set(cats.map((c) => c.svg)).forEach((svg) => io.observe(svg));
 
   let frame = 0;
@@ -29,7 +26,7 @@ export function startEyes(page: HTMLElement): () => void {
   const next = (c: (typeof cats)[number]) => {
     c.timer = window.setTimeout(() => {
       const lids = c.eyes.firstElementChild!;
-      if (c.seen && !document.hidden && !page.querySelector('[data-held]')) lids.classList.add('shut');
+      if (c.seen && !document.hidden) lids.classList.add('shut');
       c.timer = window.setTimeout(() => { lids.classList.remove('shut'); next(c); }, 130);
     }, 2200 + Math.random() * 4200);
   };

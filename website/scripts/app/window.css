@@ -1,25 +1,22 @@
-/* What the page adds to the app's own styles: the window fits its box on the page, narrow boxes show one pane, and the
-   parts of a screen come in one after another. capture.mjs puts this after the app's styles in public/app/window.css.
+/* What the page adds to the app's own styles: a chat without the window round it, narrow boxes show one pane, and the parts
+   of a screen come in one after another. capture.mjs puts this after the app's styles in public/app/window.css.
    Nothing here makes the app larger or smaller than it is on a Mac: text that is scaled goes soft. */
 :host { display: block; position: absolute; inset: 0; height: auto; background: transparent; }
 .frame { visibility: visible; position: absolute; inset: 0; overflow: hidden; container: window / inline-size; }
-.app, .iconbtn.side-toggle { position: absolute; }
-.app { inset: 0; --beside: calc((100cqw - var(--side-w)) * .5); }
-.app.side-closed { --beside: 48cqw; }
+.app { position: absolute; inset: 0; --beside: 48cqw; }
 .app, .app *, .bit, .bit * { cursor: default; }
 .app [data-go], .app [data-go] * { cursor: pointer; }
 .app .scroll { overscroll-behavior: auto; scrollbar-width: none; }
-.app .aw.aw-split { width: var(--beside) !important; animation: none; }
 .app textarea, .app input { pointer-events: none; }
-.app .panel, .app .panel * { transition: none; }
-.app .g-ptitle .head-at { display: none; }
-.app .g-panel:not(.task-panel) { flex: none !important; width: min(var(--beside), 440px) !important; }
-/* The browser it uses, opened large: as large as the window has room for. */
+
+/* A chat sits on the page itself: no ground or lines of its own. */
+.app, .app .main, .app .aw-split-slot, .app .main :is(.dock, .chatbody, .col) { background: none !important; border: 0 !important; }
+.app .main .dock::before { display: none; }
+.app .composer { box-shadow: 0 0 0 1px var(--line), 0 18px 40px -24px rgba(20, 40, 50, .35); }
+/* An App beside the chat is a card, as large as there is room for. */
+.app .aw.aw-split { width: var(--beside) !important; height: calc(100% - 28px) !important; margin: 14px 0; border: 1px solid var(--line) !important; border-radius: 22px !important; overflow: hidden; animation: none; }
+/* So is the browser it uses, opened large. */
 .app .main .cm-body .cm-screen { width: min(100%, calc((100cqh - 16px) * 1.594)); }
-/* Beside the chat there is no room for this button's whole name. */
-.app .panel .cm-status + .btn { display: none; }
-/* A project's name and its Work column say enough; this line is for people reading the whole chat. */
-.app .told { display: none; }
 
 /* The pages in it: an App, and the browser it uses, which is as wide as its box. */
 [data-page] { container-type: inline-size; overflow: hidden; }
@@ -29,100 +26,57 @@
 /* One piece of the app on its own, in the page's flow (Bit in components/window.tsx). */
 :host(.piece) { position: relative; inset: auto; }
 .bit { visibility: visible; container: bit / inline-size; }
-.bit .menu.tm-menu { position: static; width: auto; max-width: none; max-height: none; animation: none !important; box-shadow: none; border: 0; }
-.bit .tm, .bit .tm * { animation: none; }
-.bit .reply, .bit .user-msg { max-width: none; animation: none; }
-.bit .user-msg { padding-top: 14px; }
-.bit .reply { margin: 0; }
-.bit .dock { padding: 18px 0 0; background: none; }
-.bit .dock::before { display: none; }
-.bit .df-code { padding: 0; }
-/* What a crew member made, on its own: an App with its bar, or the browser it uses. As large as its box. */
+.bit .user-msg { max-width: none; padding-top: 14px; animation: none; }
+/* What a crew member made: an App with its bar, or the browser it uses. As large as its box. */
 .bit:has(.aw, .panel-in) { height: 100%; }
 .bit .aw.aw-split.aw, .bit .panel-in { position: static; width: 100% !important; max-width: none; height: 100%; margin: 0; border: 0; border-radius: 0; animation: none; }
 .bit .aw-comment, .bit .aw-comment ~ .iconbtn:not(:last-child) { display: none; }
+/* Beside the chat there is no room for this button's whole name. */
+.bit .panel-in .cm-status + .btn { display: none; }
 .bit .work { padding: 14px 16px 18px; }
 .bit .wrow { background: none; }
+.bit .g-thread-body { height: auto; padding: 18px 20px; overflow: visible; }
+/* The three plans whose limits the app can see. */
+.bit .ut-card:nth-child(n + 4) { display: none; }
 @container bit (max-width: 480px) {
   .bit .ut-meter { grid-template-columns: 96px minmax(0, 1fr) 40px; }
   .bit .ut-meter small { display: none; }
 }
 
-/* No room for its sidebar: the app closes it. */
-@container window (max-width: 1000px) {
-  .app nav.side { display: none; }
-  .app { --beside: 48cqw; }
-  .app > .main { border-left: 0; }
-  .app > .main > .head > .head-side:first-child, .app > .task-panel > .g-phead > .head-side:first-child { padding-left: 140px; }
-}
 /* No room for more than one pane: the chat, or what is beside it (data-show). */
 @container window (max-width: 700px) {
-  .app .iconbtn.side-toggle { display: none; }
-  .app .main, .app .aw, .app .g-panel, .app .panel-in { border-left: 0 !important; }
-  .app, .app.side-closed { --panel-w: 100cqw; --beside: 100cqw; }
-  .app:not([data-show='pane']) :is(.panel, .aw-split-slot, .g-panel:not(.task-panel)),
-  .app[data-show='pane'] :is(.main, .task-panel) { display: none !important; }
-  .app[data-show='pane'] .g-panel:not(.task-panel), .app .task-panel { flex: 1 !important; width: auto !important; max-width: none; }
-  .app > .main > .head > .head-side:first-child, .app > .task-panel > .g-phead > .head-side:first-child { padding-left: 76px; }
-  .app :is(.prw-top, .panel-top, .aw-head), .app .g-panel:not(.task-panel) .g-phead { padding-left: 92px; }
-  .app .aw-comment, .app .aw-comment ~ .iconbtn:not(:last-child), .app .cm-status + .btn { display: none; }
+  .app { --beside: 100cqw; }
+  .app:not([data-show='pane']) .aw-split-slot, .app[data-show='pane'] .main { display: none !important; }
 }
 
-/* What the window is doing is in data-play (lib/film.ts). What a frame adds has .new, numbered by --i. Nothing here runs
-   with reduced motion: then every part is simply there. */
+/* What the chat is doing is in data-play (lib/film.ts). What a frame adds has .new, numbered by --i. Nothing here runs with
+   reduced motion: then every part is simply there. */
+/* A question is being written: the chat is still empty and nothing is open beside it. The box waits in the middle of the
+   page, --lift above its place (globals.css). */
+.app[data-play='typing'] :is(.main .chatcol > *, .aw-split-slot) { display: none; }
+.app[data-play='typing'] .main .dock { transform: translateY(calc(var(--lift, 0px) * -1)); }
 @media (prefers-reduced-motion: no-preference) {
   @keyframes part-in { from { opacity: 0; transform: translateY(10px); } }
   @keyframes pop-in { from { opacity: 0; transform: scale(.4); } 60% { opacity: 1; transform: scale(1.04); } }
   @keyframes unroll { from { opacity: 0; clip-path: inset(0 35% 80% 0 round 16px); } 40% { opacity: 1; } to { clip-path: inset(0 0 0 0 round 16px); } }
   @keyframes side-in { from { transform: translateX(100%); } }
   @keyframes caret { 50% { opacity: 0; } }
-  @keyframes line-in { from { opacity: 0; transform: translateX(-10px); } }
-  .app[data-play] :is(.user-msg, .reply, .artifact-card, .aw, .g-panel, .activity, .talk) { animation: none; }
+  .app[data-play] :is(.user-msg, .reply, .artifact-card, .aw, .activity) { animation: none; }
 
-  /* A question is being written: the chat is still empty and nothing is open beside it. */
-  .app[data-play='typing'] :is(.main .chatcol > :not(.stamp), .aw-split-slot, .g-panel, .main .pills) { display: none; }
   .app[data-play='typing'] .rich p:not(.is-empty)::after { content: ''; display: inline-block; width: 1.5px; height: 1.1em; margin-left: 1px; vertical-align: -.18em; background: var(--ink); animation: caret 1s steps(1) infinite; }
   .app .press { transform: scale(.92); transition: transform .14s; }
 
   .app .new.user-msg { transform-origin: 100% 100%; animation: pop-in .42s cubic-bezier(.2, .8, .2, 1) both; }
-  .app .new:is(.activity, .talk) { animation: part-in .4s cubic-bezier(.2, .8, .2, 1) .35s both; }
+  .app .new.activity { animation: part-in .4s cubic-bezier(.2, .8, .2, 1) .35s both; }
   .app .new.reply { animation: part-in .45s cubic-bezier(.2, .8, .2, 1) calc(var(--i) * .28s) both; }
   .app .new.reply .ab { animation: unroll .6s cubic-bezier(.2, .8, .2, 1) calc(var(--i) * .28s) backwards; }
   .app .new.artifact-card { animation: part-in .5s cubic-bezier(.2, .8, .2, 1) .45s both; }
-  .app .new.wrow { animation: part-in .45s cubic-bezier(.2, .8, .2, 1) calc(.2s + var(--i) * .14s) both; }
-  .app .new.panel .panel-in, .app .new.aw, .app .new.g-panel { animation: side-in .45s cubic-bezier(.2, .8, .2, 1) both; }
-
-  /* The group: the question lands, its thread opens, and each of them answers when the page says so (.is-in). */
-  .app[data-play='group'] .g-panel { animation: side-in .45s cubic-bezier(.2, .8, .2, 1) both; }
-  .app[data-play='group'] .g-msg:not(.is-in), .app[data-play='group']:not(:has(.is-in)) .main .g-replies { display: none; }
-  .app[data-play='group'] .g-msg.is-in .g-who { animation: pop-in .35s cubic-bezier(.2, .8, .2, 1) both; }
-  .app[data-play='group'] .g-msg.is-in .g-name { animation: part-in .3s both; }
-  .app[data-play='group'] .g-msg.is-in .ab { animation: unroll .55s cubic-bezier(.2, .8, .2, 1) .08s backwards; }
-
-  /* The task: the change is written while its list gets ticked, then the checks, the answer and Merge arrive. */
-  .app[data-play='job'] {
-    .checklist-mark svg { animation: pop-in .4s calc(.7s + var(--i, 0) * .62s) both; }
-    .checklist-head span { animation: part-in .4s 3s both; }
-    .df-line { animation: line-in .35s calc(.7s + var(--i, 0) * .085s) both; }
-    .prw-ck { animation: pop-in .4s 3.2s both; }
-    .reply { animation: part-in .5s cubic-bezier(.2, .8, .2, 1) 3.5s both; }
-    .prw-main { animation: pop-in .45s 3.9s both; }
-  }
+  .app .new.aw { animation: side-in .45s cubic-bezier(.2, .8, .2, 1) both; }
 
   /* The pieces further down the page start once you reach them (.wait on their host until then). */
   @keyframes fill { from { transform: scaleX(0); } }
-  @keyframes switch-on { from { background: var(--edge); } }
-  @keyframes knob { from { transform: none; background: var(--bg); } }
   :host(.wait) .bit * { animation-play-state: paused !important; }
   .bit .ubar i { transform-origin: 0 50%; animation: fill 1.1s cubic-bezier(.2, .8, .2, 1) .15s both; }
   .bit .ut-card:nth-child(2) .ubar i { animation-delay: .3s; }
   .bit .ut-card:nth-child(3) .ubar i { animation-delay: .45s; }
-  .bit .reply .ab { transform-origin: 0 0; animation: pop-in .5s cubic-bezier(.2, .8, .2, 1) .25s both; }
-  .bit .rx { animation: pop-in .4s cubic-bezier(.2, .8, .2, 1) .6s both; }
-  .bit .jobstrip { animation: part-in .45s cubic-bezier(.2, .8, .2, 1) .15s both; }
-  .bit .send-later { animation: pop-in .4s cubic-bezier(.2, .8, .2, 1) 1s both; }
-  .bit .rt-switch { animation: switch-on .3s .6s both; }
-  .bit .rt-switch::after { animation: knob .3s .6s both; }
-  .bit .rt-card + .rt-card .rt-switch, .bit .rt-card + .rt-card .rt-switch::after { animation-delay: .95s; }
-  .bit .df-pin { transform-origin: 20px 0; animation: pop-in .45s cubic-bezier(.2, .8, .2, 1) .5s both; }
 }

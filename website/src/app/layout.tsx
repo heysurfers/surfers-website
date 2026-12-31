@@ -1,19 +1,12 @@
 import type { Metadata, Viewport } from 'next';
 import { Instrument_Sans } from 'next/font/google';
-import localFont from 'next/font/local';
 import { FirstScript, LastScript } from '@/components/page-script';
 import { APP_WINDOW_V } from '@/lib/app-crew';
 import { site } from '@/lib/site';
 import './globals.css';
 
-/** The app's font, one variable file for every weight. The app window uses it too. */
+/** The app's font, one variable file for every weight. The pieces of the app use it too. */
 const instrument = Instrument_Sans({ subsets: ['latin'], variable: '--font-instrument', display: 'swap' });
-
-/**
- * The headlines: Fraunces (SIL Open Font License) at one setting, large, semibold and soft, so the page loads that
- * alone and not the whole family. Only there; everything you read is Instrument Sans.
- */
-const fraunces = localFont({ src: './fonts/Fraunces-Headline.woff2', weight: '600', variable: '--font-fraunces', display: 'swap', adjustFontFallback: 'Times New Roman' });
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -38,15 +31,15 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
   colorScheme: 'light dark',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#FFFCF7' },
-    { media: '(prefers-color-scheme: dark)', color: '#0E0E0E' },
+    { media: '(prefers-color-scheme: light)', color: '#FFFFFF' },
+    { media: '(prefers-color-scheme: dark)', color: '#121212' },
   ],
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     // The first script marks the visitor's system on <html>; React doesn't need to know.
-    <html lang="en" className={`${instrument.variable} ${fraunces.variable}`} suppressHydrationWarning>
+    <html lang="en" className={instrument.variable} suppressHydrationWarning>
       <head>
         <link rel="preload" as="style" href={`/app/window.css?v=${APP_WINDOW_V}`} />
       </head>

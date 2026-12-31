@@ -1,5 +1,5 @@
 /**
- * The cats beside the chapters: the app's own heads (cat-art.ts, untouched) on bodies drawn to match, as SVG. Every part
+ * The cats on the page: the app's own heads (cat-art.ts, untouched) on bodies drawn to match, as SVG. Every part
  * is a flat colour, its markings, a soft shadow along the lower edge and one warm line round it. They need the outline
  * "cat-clip" on the page (CatClip).
  */
@@ -14,10 +14,7 @@ const COATS = {
   calico: { art: 'calico', coat: '#FFFAF3', tip: '#3A3230', paw: '#FFFAF3' },
   orange: { art: 'orange-tabby', coat: '#F59B49', tip: '#D36F28', paw: '#FFEEDB', bib: '#FFEEDB', bars: '#D3691F' },
   siamese: { art: 'siamese', coat: '#F7ECDF', tip: '#5B4437', paw: '#6B5142' },
-  silver: { art: 'silver-tabby', coat: '#CFD5DD', tip: '#5D6573', paw: '#F7F8FB', bib: '#F7F8FB', bars: '#5D6573' },
   grey: { art: 'british-shorthair', coat: '#8F9AB1', tip: '#77829A', paw: '#A3AEC4' },
-  coon: { art: 'maine-coon', coat: '#A57F5B', tip: '#5C3F2B', paw: '#F3EAD7', bib: '#F3EAD7', bars: '#5C3F2B' },
-  abyssinian: { art: 'abyssinian', coat: '#CB734A', tip: '#7E3A22', paw: '#EBB98F', bib: '#EBB98F' },
 } satisfies Record<string, Coat>;
 
 const EYES = /<rect x="54\.2"[^>]*><\/rect><rect x="76\.0"[^>]*><\/rect>/;
@@ -83,4 +80,3 @@ const one = (name: string, box: string, draw: (p: ReturnType<typeof pen>) => str
 /** Each pose stands on y = 6, in the same box. */
 export const sit = (w: Who, flip = false) => one(`s${w}${flip ? 'f' : ''}`, '-104 -200 208 208', (p) => p.sitting(COATS[w], 8, 0, flip));
 export const lie = (w: Who, flip = false) => one(`l${w}${flip ? 'f' : ''}`, '-104 -164 208 172', (p) => p.loaf(COATS[w], flip ? 6 : -6, 2, flip));
-export const pair = (a: Who, b: Who) => one(`d${a}${b}`, '-150 -200 300 208', (p) => p.sitting(COATS[a], -58, 0) + p.loaf(COATS[b], 66, 2, true));

@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { startEyes } from './eyes';
 
-/** The cats look around, and parts marked `rise` that are still further down the page come up as they are reached. Without this script, or with reduced motion, everything is simply in its place. */
+/** The cats look around, parts marked `rise` that are still further down the page come up as they are reached, and the last board starts its ride then. Without this script, or with reduced motion, everything is simply in its place. */
 export function startMotion(page: HTMLElement): () => void {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
   const rest = startEyes(page);
@@ -12,7 +12,7 @@ export function startMotion(page: HTMLElement): () => void {
     e.target.classList.remove('wait');
     rise.unobserve(e.target);
   }), { rootMargin: '0px 0px -8% 0px' });
-  page.querySelectorAll('.rise').forEach((el) => {
+  page.querySelectorAll('.rise, .end .ride').forEach((el) => {
     if (el.getBoundingClientRect().top < innerHeight) return;
     el.classList.add('wait');
     rise.observe(el);

@@ -20,7 +20,7 @@ typecheck: ## Type-check every site
 
 check: lint typecheck build ## Everything CI should run
 
-app-window: ## Copy the app's window into the page: make app-window MAC=<path to the Surfers repo, with its app/ built>
+app-window: ## Copy the pieces of the app the page shows: make app-window MAC=<path to the Surfers repo, with its app/ built>
 	@test -n "$(MAC)" || (echo "Usage: make app-window MAC=<path to the Surfers repo>" && exit 1)
 	dir="$$(cd "$(MAC)" && pwd)" && cd website && node scripts/app/capture.mjs "$$dir/app"
 

@@ -35,34 +35,37 @@ Run from the repo root, with `npm run <name>` or `make <name>`:
 
 ## The website
 
-One page about one thing: the app. The landing says what it is and shows the whole window at work: you ask, it splits the work into tasks, you answer one, you merge one. Under it is the crew, each a button to its chat, and you can click around in the window yourself. Then come five chapters (it uses your browser, makes you apps, ships your code, works as a team, comes with you), each on a colour of its own with a cat beside it: the window stays put and plays the one in the middle of the screen. After that, the AIs it runs on, four close-ups, and the downloads. Headlines are Fraunces, everything you read is Instrument Sans.
+One page about one thing: the app. The landing is almost empty: what it is, the downloads, and the app's own message box with a cat on it. The first question plays once by itself, and two more are yours to try. Further down there is one result per screen (it uses your browser, makes you apps, ships your code, works as a team, comes with you), then the AIs it runs on, and the downloads again. Everything is set in Instrument Sans.
 
-**Never scale the app.** Every window, piece and picture of it is as large on the page as it is in the app, so its text stays sharp. Make room by closing the sidebar or showing one pane (`scripts/app/window.css`), never with `transform: scale` or `zoom`. The iPhone's pictures are saved at 2 and 3 times the size they are shown.
+**Keep it calm.** One picture per screen, few words, lots of empty space. The colour comes from the cats and the app, never from the page. What moves plays once and then rests.
+
+**Never scale the app.** Every piece and picture of it is as large on the page as it is in the app, so its text stays sharp. Make room by showing one pane (`scripts/app/window.css`), never with `transform: scale` or `zoom`. The iPhone's pictures are saved at 2 and 3 times the size they are shown.
 
 - `website/src/app/`: the page (`page.tsx`), its styles, layout, icons and the share image (`opengraph-image.tsx`).
-- `website/src/lib/site.ts`: the name, description, address and links. An empty download link shows as "Coming soon"; put the link in and it becomes a button.
-- `website/src/components/`: the wordmark, the downloads, the cats (`cat.tsx`, `surfers.tsx`, with `eyes.ts` for the looking around and blinking), the app window and the pieces of it (`window.tsx`), and a few lines of plain script (`page-script.tsx`) that put the visitor's own system first and, on a phone, share the link instead.
-- `website/src/lib/ai-logos.ts`: the logos of the AIs you can connect, the same drawings the app uses (from Lobe Icons, MIT). They are the companies' trademarks, shown only to say which AI you can bring.
+- `website/src/lib/site.ts`: the name, description, address and links.
+- `website/src/components/`: the wordmark, the downloads, the message box (`ask.tsx`), the other pieces of the app (`window.tsx`), the ride behind it all (`ride.tsx`), the cats (`pose.tsx`, `cat.tsx`, with `eyes.ts` for the looking around and blinking), and a few lines of plain script (`page-script.tsx`) that put the visitor's own system first and, on a phone, share the link instead.
 
-### What moves
+### The ride
 
-- `src/lib/stories.ts`: the crew under the first window, the chats it goes round by itself, and the chapters.
-- `src/lib/film.ts`: plays them. It puts the app's own screens in order, writes the questions, brings a pointer to what gets clicked, and marks what is new in each screen. A story stops the moment somebody picks another one or clicks in the window.
-- `scripts/app/window.css`: how what is new comes in (`.new`), and what the window is doing (`data-play`).
-- `src/components/window.tsx`: the two windows (`Hero`, `Stage`). `Stage` also decides which chapter is on (`data-at` on the section, which sets its colour).
-- Every cat's eyes follow the pointer, and they blink (`eyes.ts`). The rest is CSS at the end of `globals.css`; `rise` parts come up as they are reached (`motion.tsx`).
+Behind the landing, as faint as a shadow, a surfboard comes down the page, turns under the message box, goes up again and leaves its line. `src/lib/ride.ts` has the way it goes; the board and the front of the line follow it at the same pace (`go` and `draw` in `globals.css`), once. It does so again at the end of the page, and parts of the line are under the results in between. `--shade` sets how faint it is, in light and in dark.
 
-The pause buttons hold the stories. With reduced motion the finished screens are simply there, and without script the first ones are, so give anything new a finished resting state.
+### The questions
+
+- `src/lib/asks.ts`: the three questions. `page.tsx` says which cat takes which.
+- `src/lib/film.ts`: plays one. It writes the question, sends it, and puts the app's own screens of the answer in order, marking what is new in each.
+- `scripts/app/window.css`: how what is new comes in (`.new`), and what the chat is doing (`data-play`).
+
+Clicking a question that is playing pauses it, and clicking an answer in the chat does what it does in the app. With reduced motion the answers are simply there, and without script there is the empty message box, so give anything new a finished resting state.
 
 ### The cats
 
-`website/src/lib/surfers.ts` draws the cats beside the chapters as clean SVG. Their heads are the app's own (`cat-art.ts`), untouched; only the bodies are drawn here. Keep them clean: flat colours, one soft shadow, one warm line. They keep the app company; the app stays the thing you look at.
+`website/src/lib/surfers.ts` draws the cats as clean SVG. Their heads are the app's own (`cat-art.ts`), untouched; only the bodies are drawn here. Keep them clean: flat colours, one soft shadow, one warm line. They keep the app company; the app stays the thing you look at.
 
-### The app window
+### The pieces of the app
 
-The window on the page is the app itself, not a drawing or a screenshot: `make app-window` starts the real app on its fake engine with a made-up crew, and copies its markup and the part of its styles that markup uses. It sits in a shadow root, and follows light and dark.
+They are the app itself, not drawings or screenshots: `make app-window` starts the real app on its fake engine with a made-up crew, and copies its markup and the part of its styles that markup uses. Each piece sits in a shadow root, and follows light and dark.
 
-When the app's look changes, refresh it from an up-to-date copy of the Surfers repo:
+When the app's look changes, refresh them from an up-to-date copy of the Surfers repo:
 
 ```sh
 (cd <Surfers repo>/app && npm ci && npm run build)
@@ -71,11 +74,11 @@ make app-window MAC=<Surfers repo>
 make cats MAC=<Surfers repo>         # the cats, the logo and the icons
 ```
 
-- `website/scripts/app/demo.mjs`: the crew, chats, jobs and code it shows; `cinema.html` and `price-watch.html` are the website and the App in it. All made up; keep it that way.
-- `website/scripts/app/capture.mjs`: which screens are copied, as frames of a story or as pieces further down the page.
-- `website/scripts/app/window.css`: what the page adds, like closing the sidebar, or one pane in a narrow window.
-- `website/scripts/app/phone.mjs` and `SiteShotsTests.swift`: the same crew in the iPhone app, for the pictures in `website/public/iphone/` (`list` is the crew, `chat` is before the answer is tapped, `answered` after).
-- Don't edit `src/lib/app-window.json`, `src/lib/app-crew.ts`, `src/lib/cat-art.ts`, `src/lib/logo.ts`, `src/app/window.jpg` or `public/app/` by hand.
+- `website/scripts/app/demo.mjs`: the crew, chats and tasks it shows; `cinema.html` is the website it uses, and `lisbon.html`, `spending.html` and `price-watch.html` are the Apps it makes. All made up; keep it that way.
+- `website/scripts/app/capture.mjs`: which screens are copied, as frames of a question or as pieces further down the page.
+- `website/scripts/app/window.css`: what the page adds, like taking the window away, or showing one pane on a narrow page.
+- `website/scripts/app/phone.mjs` and `SiteShotsTests.swift`: the same crew in the iPhone app, for the pictures in `website/public/iphone/`.
+- Don't edit `src/lib/app-window.json`, `src/lib/app-crew.ts`, `src/lib/cat-art.ts`, `src/lib/logo.ts`, `src/app/box.png` or `public/app/` by hand.
 
 ### Deploying
 
@@ -83,6 +86,6 @@ The canonical link and share cards use `NEXT_PUBLIC_SITE_URL` if set, else Verce
 
 ## Contributing
 
-`website/src/app/fonts/Fraunces-Headline` is Fraunces (SIL Open Font License) at one setting (`opsz 144, wght 600, SOFT 100, WONK 1`) from Google Fonts: the `.woff2` for the headlines, the `.ttf` to draw the share card.
+`website/src/app/fonts/InstrumentSans-Regular.ttf` is Instrument Sans (SIL Open Font License) from Google Fonts, to draw the share card. The page loads the same font through `next/font`.
 
 Please don't commit secrets or `.env` files; they're ignored by `.gitignore`.
