@@ -1,0 +1,45 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+:root{--bg:#fff;--ink:#1d1a20;--dim:#77727d;--line:#dddae1;--seat:#dedbe3;--gone:#f2f0f4;--hot:#ff8a4c;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#17131c;--ink:#f6f1ea;--dim:#b9afc2;--line:#453a50;--seat:#4a3f56;--gone:#2a2331}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 40px/1.2 'Instrument Sans',system-ui,sans-serif;padding:0 44px;height:690px;position:relative}
+header{height:92px;display:flex;align-items:center;justify-content:space-between;font-size:34px;color:var(--dim)}
+h1{font-size:66px;line-height:70px;margin:0;letter-spacing:-.03em}
+.times{display:flex;gap:16px;margin:18px 0 26px;height:68px}
+.times i{width:206px;display:grid;place-items:center;font-style:normal;border:3px solid var(--line);border-radius:20px}
+.times i.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seats{display:grid;grid-template-columns:repeat(16,1fr);gap:8px}
+.seats i{height:44px;border-radius:10px 10px 6px 6px;background:var(--seat)}
+.seats i.gone{background:var(--gone)}
+.seats i.mine{background:var(--hot)}
+footer{display:flex;align-items:center;justify-content:space-between;margin-top:22px}
+footer b{background:var(--hot);color:#17131c;border-radius:20px;height:70px;width:226px;display:grid;place-items:center}
+.hand{position:absolute;left:0;top:0;width:44px;fill:#fff;stroke:#17131c;stroke-width:1.6;transform:translate(940px,640px)}
+@media (prefers-reduced-motion:no-preference){
+.hand{animation:hand 5.2s .5s cubic-bezier(.45,.05,.2,1) both}
+.times i{animation:early 5.2s .5s both}
+.times i.on{animation-name:late}
+.s1{animation:seat1 5.2s .5s both}
+.s2{animation:seat2 5.2s .5s both}
+.sum{animation:sum 5.2s .5s both}
+footer b{animation:press 5.2s .5s both}
+.times i:nth-child(3){animation:none}
+}
+.hand,.seats i,.sum,.times i,footer b{animation-play-state:var(--run,running)!important}
+.over *{animation:none!important}
+@keyframes hand{0%{transform:translate(1000px,560px)}16%,22%{transform:translate(372px,214px)}24%{transform:translate(372px,220px)}40%,46%{transform:translate(520px,506px)}48%{transform:translate(520px,512px)}58%,62%{transform:translate(584px,506px)}64%{transform:translate(584px,512px)}84%,90%{transform:translate(940px,632px)}93%{transform:translate(940px,638px)}100%{transform:translate(940px,632px)}}
+@keyframes early{0%,23%{background:var(--ink);color:var(--bg);border-color:var(--ink)}24%,100%{background:transparent;color:var(--ink);border-color:var(--line)}}
+@keyframes late{0%,23%{background:transparent;color:var(--ink);border-color:var(--line)}24%,100%{background:var(--ink);color:var(--bg);border-color:var(--ink)}}
+@keyframes seat1{0%,47%{background:var(--seat);transform:none}51%{transform:scale(1.18)}48%,100%{background:var(--hot)}}
+@keyframes seat2{0%,63%{background:var(--seat);transform:none}67%{transform:scale(1.18)}64%,100%{background:var(--hot)}}
+@keyframes sum{0%,64%{opacity:0}67%,100%{opacity:1}}
+@keyframes press{0%,66%{opacity:.35}69%,91%{opacity:1;transform:none}93%{transform:scale(.94)}96%,100%{transform:none}}
+</style>
+<header><span>Lighthouse Cinema</span><span>Saturday, IMAX</span></header>
+<h1>The Long Swell</h1>
+<div class="times"><i>4:10 pm</i><i class="on">7:30 pm</i><i>9:45 pm</i></div>
+<div class="seats"><!--seats--></div>
+<footer><span class="sum">Row G, seats 8 and 9</span><b>Continue</b></footer>
+<svg class="hand" viewBox="0 0 20 28"><path d="M2 2V21L7 16.5 10.5 25 14 23.5 10.5 15.5H17Z"/></svg>

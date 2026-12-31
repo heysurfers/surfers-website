@@ -1,8 +1,7 @@
 // Copies the surfer cats from the Mac app into the site, so the site draws the same faces.
 // node scripts/cats.mjs <Mac repo>/app     (make cats MAC=<Mac repo>)
 // Reads app/src/ui/cat-svg.tsx and app/src/shared/avatars.ts, draws each cat without the blink, and writes
-// src/lib/cat-art.ts (for the share card) and public/cats.svg (the sprite the page's faces use). Run it again when the
-// cats change in the app.
+// src/lib/cat-art.ts, which the page and the share card use. Run it again when the cats change in the app.
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -31,6 +30,8 @@ function load(file, deps) {
   return mod.exports;
 }
 
+/** The box the app draws every cat in. */
+const VIEWBOX = fs.readFileSync(path.join(appDir, 'src/ui/cat-svg.tsx'), 'utf8').match(/CAT_VIEWBOX = ['"]([^'"]+)/)[1];
 const avatars = load('src/shared/avatars.ts', {});
 const { CatSvg } = load('src/ui/cat-svg.tsx', { '../shared/avatars': avatars });
 
@@ -48,7 +49,7 @@ for (const id of avatars.AVATAR_IDS) {
 }
 
 const out = `// Made by \`make cats\` (scripts/cats.mjs) from the Mac app's cat drawing, app/src/ui/cat-svg.tsx. Do not edit by hand.
-export const CAT_VIEWBOX = '16 17 86 86';
+export const CAT_VIEWBOX = '${VIEWBOX}';
 /** The head outline every cat is clipped to, as the id "cat-clip". */
 export const CAT_CLIP = ${JSON.stringify(clip)};
 export const CAT_ART = {
@@ -62,14 +63,6 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const dest = path.join(here, '../src/lib/cat-art.ts');
 fs.writeFileSync(dest, out);
 console.log(`Wrote ${Object.keys(art).length} cats to ${path.relative(process.cwd(), dest)} (${out.length} bytes)`);
-
-// The sprite: each cat once, as <symbol id="cat-…">, for <use href="/cats.svg#cat-…">. A file, so the page's HTML
-// stays small and browsers cache the faces.
-const sprite = `<svg xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="cat-clip">${clip}</clipPath></defs>${Object.entries(art)
-  .map(([id, s]) => `<symbol id="cat-${id}" viewBox="16 17 86 86" overflow="visible">${s}</symbol>`)
-  .join('')}</svg>\n`;
-fs.writeFileSync(path.join(here, '../public/cats.svg'), sprite);
-console.log(`Wrote public/cats.svg (${sprite.length} bytes)`);
 
 // The logo (the app cat's head in solid ink, eyes cut out): copied as is, for the header, the share card and the icons.
 const logoSrc = fs.readFileSync(path.join(appDir, 'src/shared/logo.ts'), 'utf8');

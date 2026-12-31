@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+:root{--bg:#fff;--ink:#141518;--dim:#666a73;--line:#ececea;--a:#f0562b;--b:#ffc53d;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#141416;--ink:#f3f3f5;--dim:#a1a2aa;--line:#28282c;--a:#ff7a45;--b:#ffc53d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 'Instrument Sans',system-ui,sans-serif;padding:24px 28px}
+h1{font-size:15px;font-weight:600;margin:0}
+.sum{font-size:44px;font-weight:600;letter-spacing:-.03em;line-height:1.15;font-variant-numeric:tabular-nums}
+p{margin:0;color:var(--dim);font-size:14px}
+.bars{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;align-items:end;height:220px;margin:26px 0 10px;border-bottom:1px solid var(--line)}
+.bars div{display:flex;flex-direction:column;gap:3px;justify-content:flex-end;height:100%}
+.bars i{display:block;border-radius:6px;transform-origin:50% 100%}
+.a{background:var(--a)}.b{background:var(--b)}
+.x{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;text-align:center;font-size:13px;color:var(--dim)}
+.key{display:flex;gap:20px;margin-top:22px;font-size:14px}
+.key span::before{content:'';display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:8px;background:var(--a)}
+.key span+span::before{background:var(--b)}
+@media (prefers-reduced-motion:no-preference){.bars i{animation:up .8s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(.7s + var(--n)*.14s)}}
+@keyframes up{from{transform:scaleY(0)}}
+</style>
+<h1>Food this month</h1>
+<div class="sum">$412</div>
+<p>$96 more than last month</p>
+<div class="bars">
+<div style="--n:0"><i class="a" style="height:44px"></i><i class="b" style="height:74px"></i></div>
+<div style="--n:1"><i class="a" style="height:62px"></i><i class="b" style="height:70px"></i></div>
+<div style="--n:2"><i class="a" style="height:96px"></i><i class="b" style="height:72px"></i></div>
+<div style="--n:3"><i class="a" style="height:128px"></i><i class="b" style="height:68px"></i></div>
+</div>
+<div class="x"><span>Week 1</span><span>Week 2</span><span>Week 3</span><span>This week</span></div>
+<div class="key"><span>Delivery</span><span>Groceries</span></div>

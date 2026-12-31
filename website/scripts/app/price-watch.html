@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+:root{--bg:#fff;--ink:#141518;--dim:#666a73;--line:#ececea;--good:#17753a;--soft:#e3f3e8;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#141416;--ink:#f3f3f5;--dim:#a1a2aa;--line:#28282c;--good:#5fd38d;--soft:#16301f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 'Instrument Sans',system-ui,sans-serif;padding:24px 28px}
+h1{font-size:19px;margin:0 0 2px;letter-spacing:-.01em}
+p{margin:0 0 14px;color:var(--dim);font-size:14px}
+.row{display:grid;grid-template-columns:1fr 132px 76px;gap:16px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+b{font-weight:600;display:block}
+small{color:var(--dim);font-size:13px}
+.now{text-align:right;font-weight:600;font-size:17px;font-variant-numeric:tabular-nums}
+.now small{display:block;font-weight:400}
+.drop{color:var(--good)}
+svg{display:block;width:132px;height:34px;overflow:visible}
+path{fill:none;stroke:var(--dim);stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round;opacity:.6}
+.on path{stroke:var(--good);opacity:1}
+.on circle{fill:var(--good)}
+circle{fill:var(--dim)}
+@media (max-width:480px){
+body{padding:20px 18px 14px}
+.row{grid-template-columns:1fr 48px 68px;gap:12px}.now small{white-space:nowrap}svg{width:48px;height:12px}}
+@media (prefers-reduced-motion:no-preference){path{stroke-dasharray:1;animation:go 1.3s 1.1s cubic-bezier(.5,0,.2,1) backwards}circle{transform-box:fill-box;transform-origin:center;animation:pop .35s 2.3s backwards}.drop{animation:pop .45s 2.4s backwards}}
+@keyframes go{from{stroke-dashoffset:1}}
+@keyframes pop{from{opacity:0;transform:scale(.4)}60%{opacity:1;transform:scale(1.15)}}
+</style>
+<h1>Price watch</h1>
+<p>Checked today at 8:00</p>
+<div class="row on"><div><b>Oak desk lamp</b><small>Lowest since October</small></div><svg viewBox="0 0 132 34"><path pathLength="1" d="M2 8H28L34 11H62L70 8H98L104 28H128"/><circle cx="128" cy="28" r="3"/></svg><div class="now drop">$39<small>was $59</small></div></div>
+<div class="row"><div><b>Trail shoes, 42</b><small>Two shops have your size</small></div><svg viewBox="0 0 132 34"><path pathLength="1" d="M2 18H40L46 14H80L88 18H128"/><circle cx="128" cy="18" r="3"/></svg><div class="now">$118<small>no change</small></div></div>
+<div class="row"><div><b>Coffee grinder</b><small>Usually drops in spring</small></div><svg viewBox="0 0 132 34"><path pathLength="1" d="M2 22H34L42 16H76L84 12H128"/><circle cx="128" cy="12" r="3"/></svg><div class="now">$164<small>was $159</small></div></div>

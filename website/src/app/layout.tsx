@@ -1,23 +1,12 @@
 import type { Metadata, Viewport } from 'next';
-import { Instrument_Sans, Instrument_Serif, Pacifico } from 'next/font/google';
-import { Icons } from '@/components/bits';
-import { FirstScript, PageScript } from '@/components/page-script';
+import { Instrument_Sans } from 'next/font/google';
+import { FirstScript, LastScript } from '@/components/page-script';
+import { APP_WINDOW_V } from '@/lib/app-crew';
 import { site } from '@/lib/site';
 import './globals.css';
-import './mac.css';
 
-const instrumentSans = Instrument_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-instrument-sans',
-  display: 'swap',
-});
-
-/** The italic second line of each headline. */
-const instrumentSerif = Instrument_Serif({ subsets: ['latin'], weight: '400', style: 'italic', variable: '--font-instrument-serif', display: 'swap' });
-
-/** The wordmark's font, the one the Mac app writes "Surfers" in. Only those letters are used. */
-const pacifico = Pacifico({ subsets: ['latin'], weight: '400', variable: '--font-pacifico', display: 'swap' });
+/** The app's font, one variable file for every weight. The pieces of the app use it too. */
+const instrument = Instrument_Sans({ subsets: ['latin'], variable: '--font-instrument', display: 'swap' });
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -33,30 +22,31 @@ export const metadata: Metadata = {
     description: site.description,
     locale: 'en',
   },
-  twitter: {
-    card: 'summary_large_image',
-    title: site.title,
-    description: site.description,
-  },
+  twitter: { card: 'summary_large_image', title: site.title, description: site.description },
 };
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#F3F0E9',
-  colorScheme: 'light',
+  colorScheme: 'light dark',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#FFFFFF' },
+    { media: '(prefers-color-scheme: dark)', color: '#121212' },
+  ],
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    // The page scripts set classes and the hidden-tab mark on <html>; React doesn't need to know.
-    <html lang="en" className={`${instrumentSans.variable} ${instrumentSerif.variable} ${pacifico.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>
+    // The first script marks the visitor's system on <html>; React doesn't need to know.
+    <html lang="en" className={instrument.variable} suppressHydrationWarning>
+      <head>
+        <link rel="preload" as="style" href={`/app/window.css?v=${APP_WINDOW_V}`} />
+      </head>
       <body>
         <FirstScript />
-        <Icons />
         {children}
-        <PageScript />
+        <LastScript />
       </body>
     </html>
   );

@@ -1,0 +1,56 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+:root{--bg:#fff;--ink:#141518;--dim:#666a73;--line:#ececea;--land:#f6ead6;--block:#fffaf0;--water:#8fcdf0;--deep:#6fb8e4;--park:#b5dba0;--road:#fff;--pin:#f0562b;--tram:#ffc22e;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#141416;--ink:#f3f3f5;--dim:#a1a2aa;--line:#28282c;--land:#26272b;--block:#303136;--water:#2b7fb8;--deep:#236a9b;--park:#3a8a5f;--road:#45464d;--pin:#ff7a45;--tram:#ffc22e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 'Instrument Sans',system-ui,sans-serif;padding:0 0 18px}
+.map{position:relative;height:330px;background:var(--land);overflow:hidden}
+.map svg{position:absolute;left:50%;top:0;height:330px;width:560px;margin-left:-280px;overflow:visible}
+.card{position:absolute;left:20px;top:18px;background:var(--bg);border-radius:14px;padding:10px 14px 11px;box-shadow:0 8px 24px -10px rgba(20,30,60,.45)}
+.card b{display:block;font-size:22px;line-height:1.15;letter-spacing:-.02em}
+.card span{font-size:13px;color:var(--dim)}
+.day{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line)}
+.day i{width:26px;height:26px;border-radius:50%;background:var(--pin);color:#fff;font:600 13px/26px 'Instrument Sans',system-ui,sans-serif;text-align:center}
+.day b{font-weight:600}
+.day span{color:var(--dim);font-size:13px}
+.road{fill:none;stroke:var(--road);stroke-width:5;stroke-linecap:round}
+.route{fill:none;stroke:var(--pin);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1}
+.num{fill:#fff;font:700 13px 'Instrument Sans',system-ui,sans-serif;text-anchor:middle}
+@media (prefers-reduced-motion:no-preference){
+.route{animation:draw 2.6s .9s cubic-bezier(.45,.05,.3,1) backwards}
+.pin{transform-box:fill-box;transform-origin:50% 100%;animation:drop .5s cubic-bezier(.3,1.6,.5,1) backwards}
+.day{animation:rise .5s cubic-bezier(.2,.8,.2,1) backwards}
+.tram{animation:ride 9s 2s ease-in-out infinite alternate}
+.boat{animation:sail 11s linear infinite alternate}
+}
+@keyframes draw{from{stroke-dashoffset:1}}
+@keyframes drop{from{opacity:0;transform:translateY(-26px) scale(.5)}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@keyframes ride{to{transform:translate(74px,-26px)}}
+@keyframes sail{from{transform:translateX(-30px)}to{transform:translateX(60px)}}
+</style>
+<div class="map">
+<svg viewBox="0 0 560 330" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<path d="M-300 268C-190 292 -80 280 0 262 70 246 118 262 176 258 246 252 292 236 352 236 430 236 484 214 560 206 640 198 740 176 860 184V330H-300Z" fill="var(--water)"/>
+<path d="M-300 304C-190 312 -80 304 0 292 80 280 150 292 230 286 330 278 420 268 560 246 650 232 750 226 860 230V330H-300Z" fill="var(--deep)"/>
+<path d="M330 34C364 18 402 30 406 58 410 88 372 98 346 88 318 78 306 46 330 34ZM54 150C86 134 124 148 122 176 120 202 78 208 56 194 36 182 32 160 54 150ZM476 128C500 118 530 130 528 150 526 170 494 176 478 164 464 154 460 134 476 128ZM-110 28C-90 14 -62 18 -56 40 -52 66 -74 82 -96 74 -118 66 -126 42 -110 28ZM664 52C690 36 722 46 724 72 726 100 700 112 678 104 654 94 646 66 664 52Z" fill="var(--park)"/>
+<g fill="var(--block)"><path d="M150 112l44-10 10 40-44 10zM206 100l40-9 10 40-40 9zM164 164l44-10 10 38-44 10zM222 150l40-9 9 38-40 9zM276 134l38-8 9 38-38 8zM262 84l40-9 6 26-40 9zM416 92l38-9 9 36-38 9zM336 118l42-9 9 38-42 9zM396 140l40-9 9 38-40 9zM290 186l40-9 6 30-40 7zM350 172l40-9 7 34-40 9zM410 184l36-8 5 24-36 9zM106 214l40-6 5 30-40 5zM440 40l36-8 8 34-36 8zM216 46l40-9 8 34-40 9zM150 60l44-10 8 34-44 10z"/></g>
+<path class="road" d="M-300 214C-200 240 -90 240 0 232 90 224 150 240 232 222 330 200 440 196 560 168 650 146 750 150 860 128M130 0C150 70 170 150 196 246M286 0C300 80 322 150 346 226M440 0C446 70 462 130 484 206M-300 96C-200 118 -110 116 0 108 120 100 250 78 350 66 430 56 500 40 560 28 640 12 720 10 800 -10M-150 0C-140 80 -130 160 -120 238M-40 0C-24 70 -20 150 -10 230M600 0C606 60 624 110 650 152M740 0C742 60 752 110 770 146"/>
+<g stroke="#d8432f" stroke-width="4" fill="none"><path d="M60 228V322M96 228V322"/><path d="M20 262C40 258 52 236 60 230 68 262 88 262 96 230 104 238 116 256 136 258M14 266H142"/></g>
+<g class="boat"><path d="M420 262h44l-8 12h-28z" fill="#fff"/><path d="M430 262v-9h20v9z" fill="#f0562b"/></g>
+<path class="route" pathLength="1" d="M206 206C230 176 246 150 288 146 322 142 330 108 370 112 412 116 418 160 452 168"/>
+<g class="tram"><rect x="286" y="146" width="40" height="24" rx="6" fill="var(--tram)"/><rect x="291" y="150" width="8" height="8" rx="2" fill="#5b3a08"/><rect x="302" y="150" width="8" height="8" rx="2" fill="#5b3a08"/><rect x="313" y="150" width="8" height="8" rx="2" fill="#5b3a08"/><circle cx="296" cy="171" r="3.500" fill="#5b3a08"/><circle cx="316" cy="171" r="3.500" fill="#5b3a08"/></g>
+<g id="pins">
+<g class="pin" style="animation-delay:.9s"><path d="M206 208c-13-16-16-21-16-27a16 16 0 0132 0c0 6-3 11-16 27z" fill="var(--pin)"/><text class="num" x="206" y="186">1</text></g>
+<g class="pin" style="animation-delay:1.500s"><path d="M288 148c-13-16-16-21-16-27a16 16 0 0132 0c0 6-3 11-16 27z" fill="var(--pin)"/><text class="num" x="288" y="126">2</text></g>
+<g class="pin" style="animation-delay:2.200s"><path d="M370 114c-13-16-16-21-16-27a16 16 0 0132 0c0 6-3 11-16 27z" fill="var(--pin)"/><text class="num" x="370" y="92">3</text></g>
+<g class="pin" style="animation-delay:3s"><path d="M452 170c-13-16-16-21-16-27a16 16 0 0132 0c0 6-3 11-16 27z" fill="var(--pin)"/><text class="num" x="452" y="148">4</text></g>
+</g>
+</svg>
+<div class="card"><b>Lisbon</b><span>9 to 16 March · $742 return</span></div>
+</div>
+<div class="day" style="animation-delay:1.100s"><i>1</i><div><b>Riverside and the market</b></div><span>Tue</span></div>
+<div class="day" style="animation-delay:1.700s"><i>2</i><div><b>Tram up the hill</b></div><span>Wed</span></div>
+<div class="day" style="animation-delay:2.400s"><i>3</i><div><b>Garden lunch, tile museum</b></div><span>Thu</span></div>
+<div class="day" style="animation-delay:3.200s"><i>4</i><div><b>Boat at sunset</b></div><span>Fri</span></div>
